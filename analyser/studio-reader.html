@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiphonic Reader</title>
+<!--
+  Esta página vive dentro do Archive Studio, numa janela.
+  Lê um multifónico e devolve ao Studio a pauta em PNG e a lista de parciais.
+  O motor (reader.js) é o mesmo da página /analyser/ do site: não editar aqui,
+  editar analyser/reader.js e correr tools/build-studio-reader.py.
+-->
+<style>
+  :root{ --navy:#000181; --lime:#D0FFA4; --blue:#006EE9; --cyan:#83E7FF; --cream:#F6F5EC; }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0; background:var(--cream); color:var(--navy);
+       font-family:'Space Grotesk',-apple-system,system-ui,sans-serif; font-size:14px; line-height:1.55}
+  .wrap{padding:14px 16px 28px}
+  h2{font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:1.3rem; margin:0 0 2px}
+  .label{font-size:.56rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--blue)}
+  .card{background:#fff; border:2px solid var(--navy); box-shadow:4px 4px 0 var(--blue); padding:13px 14px; margin-bottom:14px}
+  .muted{color:rgba(0,1,129,.62); font-size:.76rem}
+  button{font:inherit}
+  .btn{font-size:.58rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+       color:var(--cream); background:var(--navy); border:2px solid var(--navy); padding:9px 14px; cursor:pointer}
+  .btn:hover:not(:disabled){background:var(--blue)}
+  .btn:disabled{opacity:.35; cursor:not-allowed}
+  .btn.ghost{color:var(--navy); background:transparent}
+  .btn.ghost:hover:not(:disabled){background:var(--lime)}
+  .btn.go{color:var(--navy); background:var(--lime)}
+  .btn.go:hover:not(:disabled){background:var(--cyan)}
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  input[type=text]{font:inherit; border:2px solid var(--navy); background:#fff; color:var(--navy); padding:8px 10px; min-width:200px}
+  input[type=range]{accent-color:var(--blue)}
+  label.tiny{font-size:.56rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(0,1,129,.55)}
+  canvas{display:block; width:100%; background:var(--cream); border:1px solid rgba(0,1,129,.25); touch-action:none}
+  #wave{height:110px; cursor:crosshair}
+  #map{height:110px}
+  table{width:100%; border-collapse:collapse; font-size:.76rem; font-variant-numeric:tabular-nums}
+  th,td{text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid rgba(0,1,129,.14); white-space:nowrap}
+  th{font-size:.52rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(0,1,129,.5)}
+  td.n{text-align:right; padding-right:12px}
+  .hide{display:none !important}
+  .err{color:#C2185B; font-size:.78rem; margin-top:8px}
+  .ok{color:var(--blue); font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <p class="label">1 · the recording</p>
+    <h2>Where the sound comes from</h2>
+    <p class="muted" id="hint" style="margin:4px 0 10px"></p>
+    <div class="row">
+      <button class="btn" id="pick">Open a file</button>
+      <button class="btn ghost" id="mic">Record from the microphone</button>
+      <input type="file" id="file" accept="audio/*" class="hide">
+    </div>
+    <p class="muted" id="status" style="margin:10px 0 0">Nothing loaded yet. Nothing leaves this computer — the reading happens right here.</p>
+    <p class="err hide" id="err"></p>
+  </div>
+
+  <div class="card hide" id="stage2">
+    <p class="label">2 · what to listen to</p>
+    <h2>The whole note, attack aside</h2>
+    <p class="muted" style="margin:4px 0 10px">Keep the whole sounding note inside the selection — that is how the reader tells what holds from what comes and goes.</p>
+    <canvas id="wave"></canvas>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="play">▶ play</button>
+      <button class="btn ghost" id="all">whole recording</button>
+      <button class="btn ghost" id="trim">trim the ends</button>
+      <span class="muted" id="sel">—</span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn go" id="run">Read the multiphonic</button>
+      <span class="busy hide" id="busy">listening…</span>
+    </div>
+  </div>
+
+  <div class="card hide" id="stage3">
+    <p class="label">3 · the reading</p>
+    <h2>What is sounding, and when</h2>
+
+    <div class="row" style="margin:10px 0 4px">
+      <label class="tiny" for="thr">floor</label>
+      <input type="range" id="thr" min="-75" max="-15" value="-38" step="1" style="width:130px">
+      <span class="muted" id="thrv">−38 dB</span>
+      <label class="tiny" for="pres" style="margin-left:10px">least presence</label>
+      <input type="range" id="pres" min="5" max="90" value="18" step="1" style="width:110px">
+      <span class="muted" id="presv">18%</span>
+      <label class="tiny" for="maxp" style="margin-left:10px">most partials</label>
+      <input type="range" id="maxp" min="2" max="12" value="6" step="1" style="width:100px">
+      <span class="muted" id="maxpv">6</span>
+    </div>
+
+    <div id="staveBox" style="background:var(--cream); padding:8px 2px; margin-top:8px"></div>
+
+    <p class="muted" style="margin:8px 0 2px">A plain notehead holds all the way through. One in parentheses comes and goes, with how much of the note it is there for.</p>
+
+    <table id="tbl" style="margin-top:10px"><thead><tr>
+      <th>Note</th><th class="n">Cents</th><th class="n">Hz</th><th class="n">Presence</th>
+    </tr></thead><tbody></tbody></table>
+
+    <p class="label" style="margin:14px 0 6px">across the note</p>
+    <canvas id="map"></canvas>
+  </div>
+
+  <div class="card hide" id="stage4" style="box-shadow:4px 4px 0 var(--lime)">
+    <p class="label">4 · save to the archive</p>
+    <h2>Which reading is this?</h2>
+    <p class="muted" style="margin:4px 0 10px">Give it a name that tells it apart from the other readings of the same multiphonic — the reed, the date, the instrument.</p>
+    <div class="row">
+      <input type="text" id="etiqueta" placeholder="e.g. new reed, November 2026">
+      <button class="btn go" id="use">↑ Use this reading</button>
+      <span class="ok" id="said"></span>
+    </div>
+  </div>
+
+</div>
+
+<script>/*READER*/</script>
+<script>
+(function () {
+  'use strict';
+  var R = window.OPReader;
+  var ctx = null, buffer = null, src = null;
+  var sel = { a: 0, b: 0 }, cache = null, tracks = [];
+
+  var $ = function (id) { return document.getElementById(id); };
+  function show(el) { el.classList.remove('hide'); }
+  function hide(el) { el.classList.add('hide'); }
+  function say(t) { $('status').textContent = t; }
+  function fail(t) { var e = $('err'); e.textContent = t; show(e); }
+  function clearFail() { hide($('err')); }
+
+  function audio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  /* o Studio diz-nos de que multifonico se trata */
+  var alvo = {};
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.type !== 'readerTarget') return;
+    alvo = d;
+    $('hint').innerHTML = d.audio
+      ? 'For <strong>' + (d.title || 'this multiphonic') + '</strong>. The archive recording is <code>' + d.audio + '</code> — open it from the repository folder, or record a new one.'
+      : 'For <strong>' + (d.title || 'this multiphonic') + '</strong>.';
+    if (d.label) $('etiqueta').value = d.label;
+  });
+
+  /* Um canvas ainda escondido mede zero, e o que la se desenhasse ficaria
+     num quadro de 1x1 pixel esticado pelo CSS — um borrao de cor. Entao
+     devolve nada, e quem chamou volta a tentar no quadro seguinte. */
+  function fit(cv) {
+    var r = cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, w: r.width, h: r.height };
+  }
+  function outraVez(fn, arg) { requestAnimationFrame(function () { fn(arg); }); }
+
+  function drawWave() {
+    if (!buffer) return;
+    var o = fit($('wave'));
+    if (!o) { outraVez(drawWave); return; }
+    var c = o.c, w = o.w, h = o.h;
+    var d = buffer.getChannelData(0), step = Math.max(1, Math.floor(d.length / w));
+    c.clearRect(0, 0, w, h);
+    var xa = sel.a / d.length * w, xb = sel.b / d.length * w;
+    c.fillStyle = '#D0FFA4'; c.fillRect(xa, 0, Math.max(1, xb - xa), h);
+    c.strokeStyle = '#000181'; c.lineWidth = 1; c.globalAlpha = .85; c.beginPath();
+    for (var x = 0; x < w; x++) {
+      var lo = 1, hi = -1;
+      for (var i = 0; i < step; i++) { var v = d[x * step + i] || 0; if (v < lo) lo = v; if (v > hi) hi = v; }
+      c.moveTo(x + .5, (1 - lo) * h / 2); c.lineTo(x + .5, (1 - hi) * h / 2);
+    }
+    c.stroke(); c.globalAlpha = 1;
+    var dur = (sel.b - sel.a) / buffer.sampleRate;
+    $('sel').textContent = dur > 0 ? dur.toFixed(2) + ' s' : '—';
+  }
+
+  function drawMap(ps) {
+    var cv = $('map');
+    cv.style.height = Math.max(90, 26 + ps.length * 22) + 'px';
+    var o = fit(cv);
+    if (!o) { outraVez(drawMap, ps); return; }
+    var c = o.c, w = o.w, h = o.h;
+    c.clearRect(0, 0, w, h);
+    if (!ps.length || !cache) return;
+    var padL = 48, rowH = (h - 20) / ps.length, bw = w - padL - 8;
+    ps.slice().reverse().forEach(function (p, r) {
+      var y = 3 + r * rowH;
+      c.fillStyle = 'rgba(0,1,129,.6)'; c.font = '700 9px sans-serif'; c.textBaseline = 'middle';
+      c.fillText(p.name, 2, y + rowH / 2);
+      c.fillStyle = 'rgba(0,1,129,.08)'; c.fillRect(padL, y + 2, bw, rowH - 6);
+      c.fillStyle = p.sempre ? '#000181' : '#006EE9';
+      var n = p.on.length;
+      for (var i = 0; i < n; i++) if (p.on[i]) c.fillRect(padL + i / n * bw, y + 2, Math.max(1.5, bw / n), rowH - 6);
+    });
+    c.fillStyle = 'rgba(0,1,129,.5)'; c.font = '700 8px sans-serif'; c.textBaseline = 'alphabetic';
+    c.fillText('0 s', padL, h - 3);
+    c.textAlign = 'right'; c.fillText(cache.dur.toFixed(2) + ' s', w - 8, h - 3); c.textAlign = 'left';
+  }
+
+  function render() {
+    tracks = R.build(cache, {
+      floor: parseFloat($('thr').value),
+      minPres: parseFloat($('pres').value) / 100,
+      maxN: parseInt($('maxp').value, 10)
+    });
+    if (tracks.length) {
+      var out = R.readingSVG(tracks, { instrument: alvo.instrument || '' });
+      $('staveBox').innerHTML = '<div style="max-width:' + out.w + 'px;margin:0 auto">'
+        + out.svg.replace('width="' + out.w + '" height="' + out.h + '"', 'width="100%" style="display:block;height:auto"')
+        + '</div>';
+    } else {
+      $('staveBox').innerHTML = '<p class="muted" style="text-align:center;padding:24px 0">Nothing came through. Lower the floor, or ask for less presence.</p>';
+    }
+    $('tbl').querySelector('tbody').innerHTML = tracks.map(function (p) {
+      return '<tr><td><strong>' + p.name + '</strong></td>'
+        + '<td class="n">' + (p.cents > 0 ? '+' : '') + p.cents + '</td>'
+        + '<td class="n">' + p.hz.toFixed(1) + '</td>'
+        + '<td class="n">' + Math.round(p.presence * 100) + '%' + (p.sempre ? '' : ' ·') + '</td></tr>';
+    }).join('');
+    drawMap(tracks);
+    show($('stage4'));
+  }
+
+  function readNow() {
+    clearFail(); show($('busy'));
+    setTimeout(function () {
+      var ok = null;
+      try { ok = R.listen(buffer, sel.a, sel.b); } catch (e) { fail('The reading failed: ' + e.message); }
+      hide($('busy'));
+      if (!ok) return;
+      if (ok.erro === 'curto') { fail('That selection is too short. Drag at least two tenths of a second.'); return; }
+      if (ok.erro === 'silencio') { fail('That stretch is silent.'); return; }
+      cache = ok;
+      show($('stage3'));
+      render();
+    }, 30);
+  }
+
+  function load(ab, nome) {
+    audio().decodeAudioData(ab.slice(0)).then(function (buf) {
+      buffer = buf; cache = null;
+      var t = R.trimEnds(buf); sel.a = t.a; sel.b = t.b;
+      show($('stage2'));
+      requestAnimationFrame(drawWave);
+      say(nome + ' · ' + buf.duration.toFixed(2) + ' s · ' + buf.sampleRate + ' Hz');
+      clearFail();
+    }).catch(function () { fail('I could not read that file. Try a WAV, an MP3 or an m4a.'); });
+  }
+
+  $('pick').onclick = function () { $('file').click(); };
+  $('file').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) f.arrayBuffer().then(function (ab) { load(ab, f.name); });
+  };
+
+  var rec = null, chunks = [];
+  $('mic').onclick = function () {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fail('This browser will not record here. Open a file instead.'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = function (ev) { if (ev.data.size) chunks.push(ev.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        $('mic').textContent = 'Record from the microphone';
+        new Blob(chunks).arrayBuffer().then(function (ab) { load(ab, 'Recording'); });
+      };
+      rec.start(); $('mic').textContent = '■ stop';
+      say('Recording… press stop when you are done.');
+    }).catch(function () { fail('I could not reach the microphone.'); });
+  };
+
+  var arrastando = false;
+  function posX(ev) {
+    var r = $('wave').getBoundingClientRect();
+    return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+  }
+  $('wave').addEventListener('pointerdown', function (e) {
+    if (!buffer) return;
+    arrastando = true; $('wave').setPointerCapture(e.pointerId);
+    sel.a = Math.floor(posX(e) * buffer.length); sel.b = sel.a; drawWave();
+  });
+  $('wave').addEventListener('pointermove', function (e) {
+    if (!arrastando || !buffer) return;
+    sel.b = Math.floor(posX(e) * buffer.length); drawWave();
+  });
+  $('wave').addEventListener('pointerup', function () {
+    if (!buffer) return;
+    arrastando = false;
+    if (sel.b < sel.a) { var t = sel.a; sel.a = sel.b; sel.b = t; }
+    if (sel.b - sel.a < R.NF) sel.b = Math.min(buffer.length, sel.a + R.NF);
+    cache = null; drawWave();
+  });
+  window.addEventListener('resize', function () { drawWave(); if (cache) drawMap(tracks); });
+
+  $('all').onclick = function () { if (buffer) { sel.a = 0; sel.b = buffer.length; cache = null; drawWave(); } };
+  $('trim').onclick = function () {
+    if (!buffer) return;
+    var t = R.trimEnds(buffer); sel.a = t.a; sel.b = t.b; cache = null; drawWave();
+  };
+  $('play').onclick = function () {
+    if (!buffer) return;
+    if (src) { try { src.stop(); } catch (e) {} src = null; }
+    var a = audio(); src = a.createBufferSource(); src.buffer = buffer; src.connect(a.destination);
+    src.start(0, sel.a / buffer.sampleRate, Math.max(0.05, (sel.b - sel.a) / buffer.sampleRate));
+  };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && src) { try { src.stop(); } catch (e) {} src = null; }
+  });
+
+  $('run').onclick = readNow;
+  $('thr').oninput = function () { $('thrv').textContent = '−' + Math.abs(this.value) + ' dB'; if (cache) render(); };
+  $('pres').oninput = function () { $('presv').textContent = this.value + '%'; if (cache) render(); };
+  $('maxp').oninput = function () { $('maxpv').textContent = this.value; if (cache) render(); };
+
+  /* devolve a leitura ao Studio */
+  $('use').onclick = function () {
+    if (!tracks.length) { fail('There is no reading to save yet.'); return; }
+    $('use').disabled = true;
+    $('said').textContent = 'making the image…';
+    R.readingPNG(tracks, { instrument: alvo.instrument || '' }, function (png) {
+      $('use').disabled = false;
+      if (!png) { $('said').textContent = ''; fail('I could not make the image of the stave.'); return; }
+      $('said').textContent = 'sent to the Studio.';
+      parent.postMessage({
+        type: 'multiphonicReading',
+        label: ($('etiqueta').value || '').trim(),
+        png: png,
+        svg: R.readingSVG(tracks, { instrument: alvo.instrument || '' }).svg,
+        instrument: alvo.instrument || '',
+        pitches: R.pitchList(tracks),
+        summary: R.resumo(tracks),
+        seconds: cache ? Math.round(cache.dur * 100) / 100 : 0,
+        partials: tracks.map(function (p) {
+          return {
+            name: p.name, cents: p.cents, hz: Math.round(p.hz * 10) / 10,
+            presence: Math.round(p.presence * 100), always: !!p.sempre
+          };
+        })
+      }, '*');
+    });
+  };
+
+  parent.postMessage({ type: 'readerReady' }, '*');
+})();
+</script>
+</body>
+</html>

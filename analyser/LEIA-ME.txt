@@ -1,0 +1,53 @@
+O LEITOR DE MULTIFÓNICOS
+========================
+
+Três ficheiros, um motor só.
+
+  reader.js            O motor. Ouve o som e devolve as parciais e a pauta.
+                       Não toca no ecrã: só números e SVG. É o único sítio
+                       onde se mexe na análise.
+
+  index.html           A página do site, em lab.patriciapinheiro.com/analyser/.
+                       Carrega o reader.js ao lado.
+
+  studio-reader.html   A janela que o Archive Studio abre. Igual por dentro,
+                       mas em vez de descarregar a pauta devolve-a ao Studio,
+                       que a guarda no multifónico. O motor vai colado lá
+                       dentro, porque esta página corre dentro do Studio e não
+                       tem um servidor ao lado de onde o ir buscar.
+
+Depois de mexeres no reader.js ou no studio-reader.html:
+
+    python3 tools/build-studio-reader.py
+
+É isso que volta a colar o motor na janela e a pôr a janela dentro do
+Archive Studio. Sem isto, o site fica actualizado e o Studio fica para trás.
+
+O site também carrega o reader.js: as leituras que aparecem em cada
+multifónico são desenhadas no browser a partir das parciais guardadas no
+data/tecnicas.json, não são imagens enviadas. Por isso é que um multifónico
+pode ter várias leituras (palhetas diferentes, dias diferentes) sem pesar
+nada, e por isso é que mudar o desenho da pauta muda todas de uma vez.
+
+
+A PAUTA
+-------
+Os sinais de música — claves, sustenidos, cabeças de semibreve — são
+contornos da Noto Music (SIL Open Font License 1.1), convertidos em caminhos
+SVG e escritos à mão no reader.js. Ficam assim e não como texto porque, ao
+exportar a pauta em PNG, uma fonte externa não é carregada e as claves
+desapareciam.
+
+
+O QUE A LEITURA DIZ
+-------------------
+  nota simples            está lá do princípio ao fim da nota
+  nota entre parênteses   vai e vem, com a percentagem do tempo em que soa
+  ≈ 9.5/s                 essa nota bate — há duas componentes quase na
+                          mesma altura, e batem tantas vezes por segundo
+  SOUNDING / AS WRITTEN   no corne inglês, o que soa e o que o oboísta lê
+                          (uma quinta perfeita acima)
+
+O leitor foi feito para ler UMA nota. Numa gravação com várias repetições,
+ou com a afinação a andar, a presença e o batimento ficam enganadores —
+selecciona uma nota de cada vez.

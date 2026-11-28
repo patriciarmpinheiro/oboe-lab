@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiphonic Reader — The Oboe Playground</title>
+<meta name="description" content="Load a recording of a multiphonic for oboe or cor anglais and read it: which partials hold all the way through, which come and go, and a stave you can export straight into the archive.">
+<link rel="canonical" href="https://lab.patriciapinheiro.com/analyser/">
+<meta name="theme-color" content="#000181">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#000181; --lime:#D0FFA4; --blue:#006EE9; --lilac:#E8A0FF;
+    --cyan:#83E7FF; --cream:#F6F5EC;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{
+    margin:0; background:var(--cream); color:var(--navy);
+    font-family:'Space Grotesk',system-ui,sans-serif; font-size:15px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 clamp(18px,4vw,36px) 80px}
+
+  header.top{
+    position:relative; color:var(--cream); background:var(--navy);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+      radial-gradient(65% 60% at 82% 12%, rgba(0,110,233,.62) 0%, rgba(0,110,233,0) 62%),
+      radial-gradient(60% 55% at 8% 72%, rgba(232,160,255,.30) 0%, rgba(232,160,255,0) 62%),
+      radial-gradient(70% 50% at 50% 108%, rgba(208,255,164,.14) 0%, rgba(208,255,164,0) 64%);
+    background-repeat:repeat,no-repeat,no-repeat,no-repeat;
+  }
+  header.top .wrap{padding-top:34px; padding-bottom:46px}
+  .mast{font-family:'Instrument Serif',serif; font-size:1rem; letter-spacing:.01em}
+  .mast i{font-style:italic}
+  .mast a{color:inherit; text-decoration:none}
+  .rule{width:46px; height:1px; background:rgba(246,245,236,.55); margin:9px 0 30px}
+  h1{
+    font-family:'Instrument Serif',serif; font-weight:400; margin:0;
+    font-size:clamp(2.6rem,7vw,4.6rem); line-height:.92; letter-spacing:-.035em;
+  }
+  h1 i{font-style:italic}
+  .lede{margin:18px 0 0; max-width:56ch; font-size:.95rem; line-height:1.7; color:rgba(246,245,236,.82)}
+
+  h2{font-family:'Instrument Serif',serif; font-weight:400; font-size:1.9rem; letter-spacing:-.02em; margin:0 0 4px}
+  .label{font-size:.58rem; font-weight:600; letter-spacing:.22em; text-transform:uppercase; color:var(--blue)}
+  .card{background:#fff; border-radius:22px; padding:clamp(18px,3vw,26px); margin-top:18px}
+  .muted{color:rgba(0,1,129,.6); font-size:.82rem}
+
+  button,select{font:inherit}
+  .btn{
+    font-size:.6rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--cream); background:var(--navy); border:none; border-radius:100px;
+    padding:13px 22px; cursor:pointer; transition:background .3s, letter-spacing .3s;
+  }
+  .btn:hover:not(:disabled){background:var(--blue); letter-spacing:.22em}
+  .btn:disabled{opacity:.3; cursor:not-allowed}
+  .btn.ghost{color:var(--navy); background:transparent; border:1.5px solid rgba(0,1,129,.38)}
+  .btn.ghost:hover:not(:disabled){background:var(--lime); border-color:var(--navy)}
+  .btn.go{color:var(--navy); background:var(--lime)}
+  .btn.go:hover:not(:disabled){background:var(--cyan)}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  select{
+    background:#fff; color:var(--navy); border:1.5px solid rgba(0,1,129,.38);
+    border-radius:100px; padding:12px 16px; font-size:.78rem; max-width:100%;
+  }
+  label.tiny{font-size:.58rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:rgba(0,1,129,.55)}
+  input[type=range]{accent-color:var(--blue)}
+
+  canvas{display:block; width:100%; border-radius:14px; background:var(--cream); touch-action:none}
+  #wave{height:150px; cursor:crosshair}
+  #spec{height:170px; margin-top:12px}
+  #map{height:150px; margin-top:4px}
+
+  table{width:100%; border-collapse:collapse; font-size:.82rem; font-variant-numeric:tabular-nums}
+  th,td{text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid rgba(0,1,129,.14); white-space:nowrap}
+  th{font-size:.56rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:rgba(0,1,129,.5)}
+  td.n{text-align:right; padding-right:16px}
+  .tag{display:inline-block; font-size:.52rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+       padding:3px 9px; border-radius:100px}
+  .tag.sempre{background:var(--lime)}
+  .tag.vem{background:var(--cyan)}
+  .scroll{overflow-x:auto}
+  .grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px; align-items:start}
+  .hide{display:none !important}
+  .note{margin-top:10px; font-size:.78rem; color:rgba(0,1,129,.6)}
+  .err{color:#C2185B; font-size:.82rem; margin-top:10px}
+  .busy{font-size:.78rem; color:var(--blue)}
+  footer{margin-top:50px; padding-top:22px; border-top:1.5px solid rgba(0,1,129,.2); font-size:.6rem;
+         letter-spacing:.18em; text-transform:uppercase}
+  footer a{color:var(--navy)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="mast"><a href="/">The Oboe <i>Playground</i></a></div>
+    <div class="rule"></div>
+    <h1>Multiphonic<br><i>reader</i></h1>
+    <p class="lede">Load a recording and it listens all the way through: which partials hold from start to finish, which ones come and go, and where they all sit on the stave. Built for the oboe and the cor anglais.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="card">
+    <p class="label">1 · The recording</p>
+    <h2>Where the sound comes from</h2>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="pick">Open a file</button>
+      <button class="btn ghost" id="mic">Record from the microphone</button>
+      <select id="archive" aria-label="Pick a recording from the archive"><option value="">— or pick one from the archive —</option></select>
+      <input type="file" id="file" accept="audio/*" class="hide">
+    </div>
+    <p class="note" id="status">Nothing loaded yet. A WAV, an MP3 or an m4a all work, and nothing leaves this page — the reading happens in your browser.</p>
+    <p class="err hide" id="err"></p>
+  </section>
+
+  <section class="card hide" id="stage2">
+    <p class="label">2 · What to listen to</p>
+    <h2>The whole note, attack aside</h2>
+    <p class="muted" style="margin:6px 0 14px">Keep the whole sounding note inside the selection — that is how the reader can tell a partial that holds from one that comes and goes. Trim only the attack and the release.</p>
+    <canvas id="wave"></canvas>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost" id="play">▶ Play the selection</button>
+      <button class="btn ghost" id="all">Whole recording</button>
+      <button class="btn ghost" id="trim">Trim the ends</button>
+      <span class="muted" id="sel">—</span>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn go" id="run">Read the multiphonic</button>
+      <span class="busy hide" id="busy">Listening…</span>
+    </div>
+  </section>
+
+  <section class="card hide" id="stage3">
+    <p class="label">3 · The reading</p>
+    <h2>What is sounding, and when</h2>
+
+    <div class="row" style="margin:14px 0 4px">
+      <label class="tiny" for="thr">Floor</label>
+      <input type="range" id="thr" min="-75" max="-15" value="-38" step="1" style="width:160px">
+      <span class="muted" id="thrv">−38 dB</span>
+      <label class="tiny" for="pres" style="margin-left:14px">Least presence</label>
+      <input type="range" id="pres" min="5" max="90" value="18" step="1" style="width:140px">
+      <span class="muted" id="presv">18%</span>
+      <label class="tiny" for="maxp" style="margin-left:14px">Most partials</label>
+      <input type="range" id="maxp" min="2" max="12" value="6" step="1" style="width:120px">
+      <span class="muted" id="maxpv">6</span>
+    </div>
+    <div class="row" style="margin:12px 0 4px">
+      <label class="tiny" for="instr">Instrument</label>
+      <select id="instr" style="padding:9px 14px">
+        <option value="oboe">Oboe — sounds as written</option>
+        <option value="cor anglais">Cor anglais — sounds a fifth lower</option>
+        <option value="oboe d'amore">Oboe d'amore — sounds a minor third lower</option>
+      </select>
+    </div>
+    <p class="muted" style="margin:0 0 16px">Raise the floor to drop the quiet noise. Raise the presence to keep only what really stays. On a transposing instrument you get both staves: what sounds, and what the player reads.</p>
+
+    <div id="staveBox" style="background:var(--cream); border-radius:16px; padding:14px 6px"></div>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="png">Export the stave</button>
+      <button class="btn ghost" id="svgbtn">Export as SVG</button>
+      <button class="btn ghost" id="copy">Copy the pitch list</button>
+      <span class="muted" id="copied"></span>
+    </div>
+    <p class="note">A plain notehead holds all the way through. One in parentheses comes and goes, with how much of the note it is there for.</p>
+
+    <div class="grid2" style="margin-top:26px">
+      <div>
+        <p class="label" style="margin-bottom:10px">The partials</p>
+        <div class="scroll"><table id="tbl"><thead><tr>
+          <th>Sounding</th><th class="n">Cents</th><th class="n">Hz</th><th>Written</th><th class="n">Presence</th><th>Behaviour</th>
+        </tr></thead><tbody></tbody></table></div>
+        <p class="note" id="summary"></p>
+      </div>
+      <div>
+        <p class="label" style="margin-bottom:10px">Across the note</p>
+        <canvas id="map"></canvas>
+        <p class="note" style="margin-top:6px">Each row is a partial, left to right is the length of the note. Filled where it is sounding.</p>
+        <p class="label" style="margin:18px 0 10px">The spectrum</p>
+        <canvas id="spec"></canvas>
+        <p class="note">Averaged over the whole selection. The marked peaks are the partials in the list.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="/">← The Oboe Playground</a>
+  </footer>
+</div>
+
+<script src="reader.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var R = window.OPReader;
+
+  var ctx = null, buffer = null, src = null;
+  var sel = { a: 0, b: 0 };
+  var tracks = [];
+  var cache = null;   // guarda o trabalho pesado; os cursores so re-filtram
+
+  var $ = function (id) { return document.getElementById(id); };
+  function show(el) { el.classList.remove('hide'); }
+  function hide(el) { el.classList.add('hide'); }
+  function say(t) { $('status').textContent = t; }
+  function fail(t) { var e = $('err'); e.textContent = t; show(e); }
+  function clearFail() { hide($('err')); }
+
+  function audio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+
+  /* ---------- desenhos ---------- */
+  /* Um canvas ainda escondido mede zero, e o que la se desenhasse ficaria
+     num quadro de 1x1 pixel esticado pelo CSS — um borrao de cor. Entao
+     devolve nada, e quem chamou volta a tentar no quadro seguinte. */
+  function fit(cv) {
+    var r = cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, w: r.width, h: r.height };
+  }
+  function outraVez(fn, arg) { requestAnimationFrame(function () { fn(arg); }); }
+
+  function drawWave() {
+    if (!buffer) return;
+    var o = fit($('wave'));
+    if (!o) { outraVez(drawWave); return; }
+    var c = o.c, w = o.w, h = o.h;
+    var d = buffer.getChannelData(0), step = Math.max(1, Math.floor(d.length / w));
+    c.clearRect(0, 0, w, h);
+    var xa = sel.a / d.length * w, xb = sel.b / d.length * w;
+    c.fillStyle = '#D0FFA4'; c.fillRect(xa, 0, Math.max(1, xb - xa), h);
+    c.strokeStyle = '#000181'; c.lineWidth = 1; c.globalAlpha = .85; c.beginPath();
+    for (var x = 0; x < w; x++) {
+      var lo = 1, hi = -1;
+      for (var i = 0; i < step; i++) { var v = d[x * step + i] || 0; if (v < lo) lo = v; if (v > hi) hi = v; }
+      c.moveTo(x + .5, (1 - lo) * h / 2); c.lineTo(x + .5, (1 - hi) * h / 2);
+    }
+    c.stroke(); c.globalAlpha = 1;
+    var dur = (sel.b - sel.a) / buffer.sampleRate;
+    $('sel').textContent = dur > 0 ? dur.toFixed(2) + ' s selected' : '—';
+  }
+
+  function drawSpec(ps) {
+    if (!cache) return;
+    var o = fit($('spec'));
+    if (!o) { outraVez(drawSpec, ps); return; }
+    var c = o.c, w = o.w, h = o.h;
+    var maxHz = 4000, bins = Math.min(cache.gAcc.length, Math.floor(maxHz / cache.gBin));
+    c.clearRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(0,1,129,.45)'; c.lineWidth = 1; c.beginPath();
+    for (var x = 0; x < w; x++) {
+      var i = Math.floor(x / w * bins);
+      var v = Math.max(-80, 20 * Math.log10((cache.gAcc[i] || 1e-12) / cache.gMax));
+      var y = h - (v + 80) / 80 * h;
+      if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    ps.forEach(function (p) {
+      var x = p.hz / maxHz * w; if (x < 0 || x > w) return;
+      var y = h - (Math.max(-80, p.db) + 80) / 80 * h;
+      c.fillStyle = p.sempre ? '#006EE9' : '#E8A0FF';
+      c.beginPath(); c.arc(x, y, 4, 0, 6.3); c.fill();
+    });
+  }
+
+  function drawMap(ps) {
+    var cv = $('map');
+    cv.style.height = Math.max(100, 30 + ps.length * 26) + 'px';
+    var o = fit(cv);
+    if (!o) { outraVez(drawMap, ps); return; }
+    var c = o.c, w = o.w, h = o.h;
+    c.clearRect(0, 0, w, h);
+    if (!ps.length || !cache) return;
+    var padL = 54, rowH = (h - 22) / ps.length, bw = w - padL - 10;
+    ps.slice().reverse().forEach(function (p, r) {
+      var y = 4 + r * rowH;
+      c.fillStyle = 'rgba(0,1,129,.6)';
+      c.font = '600 10px Space Grotesk, sans-serif'; c.textBaseline = 'middle';
+      c.fillText(p.name, 2, y + rowH / 2);
+      c.fillStyle = 'rgba(0,1,129,.08)';
+      c.fillRect(padL, y + 3, bw, rowH - 8);
+      c.fillStyle = p.sempre ? '#000181' : '#006EE9';
+      var n = p.on.length;
+      for (var i = 0; i < n; i++) {
+        if (!p.on[i]) continue;
+        c.fillRect(padL + i / n * bw, y + 3, Math.max(1.5, bw / n), rowH - 8);
+      }
+    });
+    c.fillStyle = 'rgba(0,1,129,.5)'; c.font = '600 9px Space Grotesk, sans-serif';
+    c.textBaseline = 'alphabetic';
+    c.fillText('0 s', padL, h - 4);
+    c.textAlign = 'right'; c.fillText(cache.dur.toFixed(2) + ' s', w - 10, h - 4); c.textAlign = 'left';
+  }
+
+  function render() {
+    tracks = R.build(cache, {
+      floor: parseFloat($('thr').value),
+      minPres: parseFloat($('pres').value) / 100,
+      maxN: parseInt($('maxp').value, 10)
+    });
+    if (tracks.length) {
+      var out = R.readingSVG(tracks, { instrument: $('instr').value });
+      var svg = out.svg.replace('width="' + out.w + '" height="' + out.h + '"', 'width="100%" style="display:block;height:auto"');
+      $('staveBox').innerHTML = '<div style="max-width:' + out.w + 'px;margin:0 auto">' + svg + '</div>';
+    } else {
+      $('staveBox').innerHTML = '<p class="muted" style="text-align:center; padding:34px 0">Nothing came through. Lower the floor, or ask for less presence.</p>';
+    }
+
+    var tr = R.transposeOf($('instr').value);
+    $('tbl').querySelector('tbody').innerHTML = tracks.map(function (p) {
+      return '<tr><td><strong>' + p.name + '</strong></td>'
+        + '<td class="n">' + (p.cents > 0 ? '+' : '') + p.cents + '</td>'
+        + '<td class="n">' + p.hz.toFixed(1) + '</td>'
+        + '<td>' + (tr ? R.noteName(p.midi + tr) : '—') + '</td>'
+        + '<td class="n">' + Math.round(p.presence * 100) + '%</td>'
+        + '<td><span class="tag ' + (p.sempre ? 'sempre">always there' : 'vem">comes and goes') + '</span></td></tr>';
+    }).join('');
+
+    $('summary').textContent = R.resumo(tracks);
+
+    drawMap(tracks);
+    drawSpec(tracks);
+  }
+
+  function readNow() {
+    clearFail();
+    show($('busy'));
+    setTimeout(function () {
+      var ok = null;
+      try { ok = R.listen(buffer, sel.a, sel.b); } catch (e) { fail('The reading failed: ' + e.message); }
+      hide($('busy'));
+      if (!ok) return;
+      if (ok.erro === 'curto') { fail('That selection is too short. Drag at least two tenths of a second.'); return; }
+      if (ok.erro === 'silencio') { fail('That stretch is silent.'); return; }
+      cache = ok;
+      show($('stage3'));
+      render();
+      $('stage3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  }
+
+  /* ---------- carregar som ---------- */
+  function load(arrayBuffer, nome) {
+    audio().decodeAudioData(arrayBuffer.slice(0)).then(function (buf) {
+      buffer = buf; cache = null;
+      sel.a = 0; sel.b = buf.length;
+      trimEnds();
+      show($('stage2'));
+      requestAnimationFrame(drawWave);
+      say(nome + ' · ' + buf.duration.toFixed(2) + ' s · ' + buf.sampleRate + ' Hz');
+      clearFail();
+    }).catch(function () {
+      fail('I could not read that file. Try a WAV, an MP3 or an m4a.');
+    });
+  }
+
+  function trimEnds() {
+    if (!buffer) return;
+    var t = R.trimEnds(buffer);
+    sel.a = t.a; sel.b = t.b;
+    cache = null;
+    drawWave();
+  }
+
+  $('pick').onclick = function () { $('file').click(); };
+  $('file').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) f.arrayBuffer().then(function (ab) { load(ab, f.name); });
+  };
+
+  var rec = null, chunks = [];
+  $('mic').onclick = function () {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      fail('This browser will not record here. Open a file instead.'); return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = function (ev) { if (ev.data.size) chunks.push(ev.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        $('mic').textContent = 'Record from the microphone';
+        new Blob(chunks).arrayBuffer().then(function (ab) { load(ab, 'Recording'); });
+      };
+      rec.start(); $('mic').textContent = '■ Stop';
+      say('Recording… press Stop when you are done.');
+    }).catch(function () { fail('I could not reach the microphone.'); });
+  };
+
+  fetch('/data/tecnicas.json').then(function (r) { return r.json(); }).then(function (d) {
+    var s = $('archive'), n = 0;
+    (d.multiphonics || []).forEach(function (m) {
+      if (!m.audio) return;
+      var o = document.createElement('option');
+      o.value = m.audio; o.textContent = (m.name || 'Multiphonic') + (m.instrument ? ' · ' + m.instrument : '');
+      o.setAttribute('data-instr', m.instrument || '');
+      s.appendChild(o); n++;
+    });
+    Object.keys(d.recordings || {}).forEach(function (k) {
+      (d.recordings[k] || []).forEach(function (r2) {
+        if (!r2.file) return;
+        var o = document.createElement('option');
+        o.value = r2.file; o.textContent = r2.label || r2.file;
+        s.appendChild(o); n++;
+      });
+    });
+    if (!n) s.disabled = true;
+  }).catch(function () { $('archive').disabled = true; });
+
+  $('archive').onchange = function (e) {
+    var v = e.target.value; if (!v) return;
+    var inst = e.target.selectedOptions[0].getAttribute('data-instr') || '';
+    if (/angl/i.test(inst)) $('instr').value = 'cor anglais';
+    else if (/amore/i.test(inst)) $('instr').value = "oboe d'amore";
+    else if (inst) $('instr').value = 'oboe';
+    say('Loading…');
+    fetch('/' + v.replace(/^\//, '')).then(function (r) { return r.arrayBuffer(); })
+      .then(function (ab) { load(ab, v.split('/').pop()); })
+      .catch(function () { fail('I could not fetch that recording.'); });
+  };
+
+  var arrastando = false;
+  function posX(ev) {
+    var r = $('wave').getBoundingClientRect();
+    return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+  }
+  $('wave').addEventListener('pointerdown', function (e) {
+    if (!buffer) return;
+    arrastando = true; $('wave').setPointerCapture(e.pointerId);
+    sel.a = Math.floor(posX(e) * buffer.length); sel.b = sel.a; drawWave();
+  });
+  $('wave').addEventListener('pointermove', function (e) {
+    if (!arrastando || !buffer) return;
+    sel.b = Math.floor(posX(e) * buffer.length); drawWave();
+  });
+  $('wave').addEventListener('pointerup', function () {
+    if (!buffer) return;
+    arrastando = false;
+    if (sel.b < sel.a) { var t = sel.a; sel.a = sel.b; sel.b = t; }
+    if (sel.b - sel.a < R.NF) sel.b = Math.min(buffer.length, sel.a + R.NF);
+    cache = null; drawWave();
+  });
+  window.addEventListener('resize', function () { drawWave(); if (cache) { drawMap(tracks); drawSpec(tracks); } });
+
+  $('all').onclick = function () { if (buffer) { sel.a = 0; sel.b = buffer.length; cache = null; drawWave(); } };
+  $('trim').onclick = trimEnds;
+  $('play').onclick = function () {
+    if (!buffer) return;
+    if (src) { try { src.stop(); } catch (e) {} src = null; }
+    var a = audio(); src = a.createBufferSource(); src.buffer = buffer; src.connect(a.destination);
+    src.start(0, sel.a / buffer.sampleRate, Math.max(0.05, (sel.b - sel.a) / buffer.sampleRate));
+  };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && src) { try { src.stop(); } catch (e) {} src = null; }
+  });
+
+  $('run').onclick = readNow;
+  $('thr').oninput = function () { $('thrv').textContent = '−' + Math.abs(this.value) + ' dB'; if (cache) render(); };
+  $('pres').oninput = function () { $('presv').textContent = this.value + '%'; if (cache) render(); };
+  $('maxp').oninput = function () { $('maxpv').textContent = this.value; if (cache) render(); };
+  $('instr').onchange = function () { if (cache) render(); };
+
+  function nomeFicheiro(ext) {
+    return 'multiphonic-' + (tracks.map(function (p) { return p.name.replace('#', 'sharp'); }).join('-') || 'reading') + '.' + ext;
+  }
+
+  $('png').onclick = function () {
+    if (!tracks.length) return;
+    R.readingPNG(tracks, { instrument: $('instr').value }, function (url) {
+      if (!url) { fail('The browser would not turn the stave into an image. Use the SVG.'); return; }
+      var a = document.createElement('a');
+      a.download = nomeFicheiro('png'); a.href = url; a.click();
+    });
+  };
+
+  $('svgbtn').onclick = function () {
+    if (!tracks.length) return;
+    var blob = new Blob([R.readingSVG(tracks, { instrument: $('instr').value }).svg], { type: 'image/svg+xml' });
+    var a = document.createElement('a');
+    a.download = nomeFicheiro('svg'); a.href = URL.createObjectURL(blob); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  };
+
+  $('copy').onclick = function () {
+    var t = R.pitchList(tracks);
+    if (!t) return;
+    navigator.clipboard.writeText(t).then(function () {
+      $('copied').textContent = 'Copied.';
+      setTimeout(function () { $('copied').textContent = ''; }, 2200);
+    }).catch(function () { $('copied').textContent = t; });
+  };
+})();
+</script>
+</body>
+</html>
