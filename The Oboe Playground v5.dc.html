@@ -7,21 +7,29 @@
 <meta name="description" content="An interactive reference for composers and performers: 33 extended techniques, analysed multiphonics with fingerings and recordings, and the full sonic world of the oboe and cor anglais. By Patrícia Pinheiro.">
 <link rel="canonical" href="https://lab.patriciapinheiro.com/">
 <meta name="theme-color" content="#D0FFA4">
-<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/favicon-chave.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Oboe Playground">
 <meta property="og:title" content="The Oboe Playground — extended techniques for oboe &amp; cor anglais">
 <meta property="og:description" content="An interactive reference for composers and performers: 33 extended techniques, analysed multiphonics with fingerings and recordings, and the full sonic world of the oboe and cor anglais. By Patrícia Pinheiro.">
 <meta property="og:url" content="https://lab.patriciapinheiro.com/">
-<meta property="og:image" content="https://lab.patriciapinheiro.com/images/og-cover.jpg">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="420">
+<meta property="og:image" content="https://lab.patriciapinheiro.com/images/og-cover-chave.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Oboe Playground — extended techniques for oboe and cor anglais">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Oboe Playground — extended techniques for oboe &amp; cor anglais">
 <meta name="twitter:description" content="An interactive reference for composers and performers: 33 extended techniques, analysed multiphonics with fingerings and recordings, and the full sonic world of the oboe and cor anglais. By Patrícia Pinheiro.">
-<meta name="twitter:image" content="https://lab.patriciapinheiro.com/images/og-cover.jpg">
+<meta name="twitter:image" content="https://lab.patriciapinheiro.com/images/og-cover-chave.jpg">
 <style>
+  /* Logotipo (chave dupla). Tudo em em: o tamanho vem do font-size do .op-logo.
+     A chave tem a largura de 0,71 do BOE e o topo alinhado com as maiusculas. */
+  .op-logo{display:inline-block;white-space:nowrap;line-height:1;text-decoration:none;color:inherit}
+  .op-logo .op-the{font-family:'Roboto Slab',Georgia,serif;font-weight:500;font-size:max(.3em,9px);letter-spacing:.3em;margin-right:.5em;vertical-align:.45em;color:var(--op-the,currentColor)}
+  .op-logo svg{display:inline-block;width:.71em;height:1.204em;vertical-align:-.493em;margin-right:.06em;color:var(--op-key,currentColor)}
+  .op-logo .op-boe{font-family:'Roboto Slab',Georgia,serif;font-weight:900;letter-spacing:0;color:var(--op-key,currentColor)}
+  .op-logo .op-pg{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:1.04em;margin-left:.22em;color:var(--op-pg,currentColor)}
+
   /* --- Correccoes de telemovel (escritas a mao, nao vem do gerador) -----
      1. Os links Multi./Mix/Oboe TV/Support/Contact ficavam fora do ecra sem
         forma de la chegar. Em ecras estreitos a barra passa a duas linhas:
@@ -44,7 +52,7 @@
     html { scroll-padding-top: 86px; }
 
     nav { flex-wrap: wrap !important; gap: 10px !important; }
-    nav > a:first-child { font-size: .78rem !important; }
+    nav > a:first-child { font-size: 1.05rem !important; }
 
     nav > div {
       order: 3; flex: 0 0 100%; width: 100%;
@@ -236,7 +244,7 @@
 <helmet>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Roboto+Slab:wght@500;900&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
   <style>
     html { scroll-behavior: smooth; }
     body { margin: 0; background: #F6F5EC; cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34"><g transform="rotate(-38 17 17)"><path d="M13 2 h8 l-1 9 h-6 z" fill="%23F5EBCB"/><rect x="14" y="10.6" width="6" height="6.4" fill="%23141414"/><path d="M14 16.6 h6 v12 a3 3 0 0 1-6 0 z" fill="%23D9B98E"/><path d="M13 2 h8 l-1 9 h-6 z M14 16.6 h6 v12 a3 3 0 0 1-6 0 z" fill="none" stroke="%23000181" stroke-width="1.1"/></g></svg>') 17 3, auto; }
@@ -267,12 +275,12 @@
   </style>
 </helmet>
 
-<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#000181"></rect><rect x="86" y="60" width="28" height="20" fill="#D0FFA4"></rect><rect x="88" y="80" width="24" height="60" rx="12" fill="#F5EBCB"></rect><circle cx="100" cy="100" r="4" fill="#000181"></circle><circle cx="100" cy="118" r="4" fill="#000181"></circle></svg></template>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#000181"></rect><g transform="translate(64.57 40.00) scale(0.7085)"><path fill="#D0FFA4" d="M0 50 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0 Z M37 50 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M85.50 85.00 Q60.50 105.93 67.75 126.86 L32.25 126.86 Q39.50 105.93 14.50 85.00 Z M25 144.36 a25 25 0 1 1 50 0 a25 25 0 1 1 -50 0 Z"></path></g></svg></template>
 
 <div style="min-height:100vh; background:#F6F5EC; color:#000181; font-family:'Space Grotesk',sans-serif; overflow-x:hidden">
 
   <nav style="position:fixed; top:0; left:0; right:0; z-index:300; background:#000181; padding:0 clamp(14px,3vw,34px); min-height:54px; display:flex; align-items:center; gap:clamp(10px,2vw,26px)">
-    <a href="#top" style="font-family:'Instrument Serif',serif; font-size:1.06rem; letter-spacing:.02em; color:#F6F5EC; text-decoration:none; white-space:nowrap">The Oboe <span style="font-style:italic; color:#D0FFA4">Playground</span></a>
+    <a class="op-logo" style="--op-key:#D0FFA4;--op-the:#F6F5EC;--op-pg:#F6F5EC;font-size:1.3rem" aria-label="The Oboe Playground" href="#top"><span class="op-the" aria-hidden="true">THE</span><svg viewBox="0 0 100 169.36" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 50 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0 Z M37 50 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M85.50 85.00 Q60.50 105.93 67.75 126.86 L32.25 126.86 Q39.50 105.93 14.50 85.00 Z M25 144.36 a25 25 0 1 1 50 0 a25 25 0 1 1 -50 0 Z"/></svg><span class="op-boe" aria-hidden="true">BOE</span><span class="op-pg" aria-hidden="true">playground</span></a>
     <div style="display:flex; align-items:center; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none">
       <sc-if value="{{ showPod }}" hint-placeholder-val="{{ true }}"><a href="#pod" style="font-weight:500; font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; color:rgba(246,245,236,.72); text-decoration:none; white-space:nowrap; padding:8px 8px; transition:color .25s" style-hover="color:#D0FFA4">Pod</a></sc-if>
       <sc-if value="{{ showWho }}" hint-placeholder-val="{{ true }}"><a href="#who" style="font-weight:500; font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; color:rgba(246,245,236,.72); text-decoration:none; white-space:nowrap; padding:8px 8px; transition:color .25s" style-hover="color:#D0FFA4">Who</a></sc-if>
@@ -311,13 +319,14 @@
 
     <p style="position:relative; z-index:5; margin:0 0 clamp(14px,3vw,26px); font-size:.66rem; font-weight:500; letter-spacing:.3em; text-transform:uppercase; color:rgba(0,1,129,.65); animation:fadeIn 1s .1s both">{{ txHeroBadge }}</p>
 
-    <h1 style="position:relative; z-index:5; margin:0; text-align:center; line-height:.78">
+    <h1 style="position:relative; z-index:5; margin:0; text-align:center; line-height:.78" aria-label="The Oboe Playground">
+      <span style="display:block; text-align:left; font-family:'Roboto Slab',Georgia,serif; font-weight:500; font-size:clamp(.97rem,4.41vw,3.57rem); letter-spacing:.34em; color:#000181; padding-left:.42em; margin-bottom:.03em; animation:fadeIn 1s .05s both">THE</span>
       <span style="display:flex; justify-content:center; align-items:baseline">
         <sc-for list="{{ heroLetters }}" as="L" hint-placeholder-count="4">
-          <span style="display:inline-block; font-weight:700; font-size:clamp(4.6rem,21vw,17rem); letter-spacing:-.055em; color:#000181; transition:transform .45s cubic-bezier(.2,.9,.2,1), color .45s; animation:revealUp .9s {{ L.delay }}s cubic-bezier(.2,.9,.2,1) both" style-hover="transform:translateY(-22px) rotate(-4deg); color:#006EE9">{{ L.char }}</span>
+          <span style="display:inline-block; font-family:'Roboto Slab',Georgia,serif; font-weight:900; font-size:clamp(4.6rem,21vw,17rem); letter-spacing:-.01em; color:#000181; transition:transform .45s cubic-bezier(.2,.9,.2,1), color .45s; animation:revealUp .9s {{ L.delay }}s cubic-bezier(.2,.9,.2,1) both" style-hover="transform:translateY(-22px) rotate(-4deg); color:#006EE9"><sc-if value="{{ L.isKey }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 100 169.36" aria-label="O" role="img" style="display:inline-block; width:.71em; height:1.204em; vertical-align:-.493em; margin-right:.07em"><path fill="currentColor" d="M0 50 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0 Z M37 50 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M85.50 85.00 Q60.50 105.93 67.75 126.86 L32.25 126.86 Q39.50 105.93 14.50 85.00 Z M25 144.36 a25 25 0 1 1 50 0 a25 25 0 1 1 -50 0 Z"/></svg></sc-if><sc-if value="{{ L.notKey }}" hint-placeholder-val="{{ true }}">{{ L.char }}</sc-if></span>
         </sc-for>
       </span>
-      <span style="display:block; margin-top:-.08em; font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; font-size:clamp(2.2rem,9vw,6.6rem); letter-spacing:-.01em; color:#006EE9; animation:revealUp 1s .45s cubic-bezier(.2,.9,.2,1) both">playground</span>
+      <span style="display:block; text-align:right; margin-top:-.727em; font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; font-size:clamp(2.16rem,9.87vw,7.99rem); letter-spacing:-.005em; color:#006EE9; animation:revealUp 1s .45s cubic-bezier(.2,.9,.2,1) both">playground</span>
     </h1>
 
     <span style="position:relative; z-index:5; margin-top:clamp(26px,5vw,44px); font-size:.62rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:rgba(0,1,129,.5); animation:floatHint 3.4s ease-in-out infinite">click anywhere · it answers</span>
@@ -1002,7 +1011,7 @@
 
   <footer style="background:#F6F5EC; color:#000181">
     <div style="max-width:1180px; margin:0 auto; padding:clamp(30px,5vw,46px) clamp(18px,5vw,40px); display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between">
-      <span style="font-family:'Instrument Serif',serif; font-size:1rem">The Oboe <span style="font-style:italic; color:#006EE9">Playground</span></span>
+      <span class="op-logo" style="--op-key:#000181;--op-the:#000181;--op-pg:#006EE9;font-size:1.2rem" aria-label="The Oboe Playground"><span class="op-the" aria-hidden="true">THE</span><svg viewBox="0 0 100 169.36" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 50 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0 Z M37 50 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M85.50 85.00 Q60.50 105.93 67.75 126.86 L32.25 126.86 Q39.50 105.93 14.50 85.00 Z M25 144.36 a25 25 0 1 1 50 0 a25 25 0 1 1 -50 0 Z"/></svg><span class="op-boe" aria-hidden="true">BOE</span><span class="op-pg" aria-hidden="true">playground</span></span>
       <span style="font-size:.7rem; color:rgba(0,1,129,.5)">{{ txFooterLine }}</span>
     </div>
   </footer>
@@ -2312,7 +2321,7 @@ class Component extends DCLogic {
       txPortraitRole: TX.portraitRole || 'oboe & cor anglais',
       txWhoIAm: TX.whoIAm || 'I am a',
       txTvSub: TX.tvSub, txContactSub: TX.contactSub, txFooterLine: TX.footerLine,
-      heroLetters: heroWord.split('').map((char, i) => ({ char, delay: (0.1 + i * 0.07).toFixed(2) })),
+      heroLetters: heroWord.split('').map((char, i) => { const isKey = i === 0 && char.toUpperCase() === 'O'; return { char, isKey, notKey: !isKey, delay: (0.1 + i * 0.07).toFixed(2) }; }),
       heroTags: (this.props.heroTags ?? true) ? (() => {
         const comSom = (this.T || []).filter((t) => this.recsFor(t.id).length);
         const escolhidas = String(TX.heroTags || '').split(',').map((x) => x.trim()).filter(Boolean);
