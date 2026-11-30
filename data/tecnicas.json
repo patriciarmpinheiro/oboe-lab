@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-27T18:50:14.544Z",
+  "updated": "2026-11-30T13:08:54.676Z",
   "categories": [
     {
       "id": "art",
@@ -970,7 +970,8 @@
       "notes": "A low, honky multiphonic that speaks easily and stays where you put it — one of the most reliable ones here. The F2 is clearly the strongest note and the ones above sit around it like a halo. It takes dynamics well, from p up to f, and because it is so stable it is a good one to arrive on straight from a normal note.",
       "categories": [
         "honky"
-      ]
+      ],
+      "readings": []
     },
     {
       "id": "mf-mtwrcqkt",
@@ -991,7 +992,8 @@
       "notes": "The multiphonic although is easy to play is really dependent of the embochure to stay stable. Depending of the air pressure one can choose the low or high harmonics of it.",
       "categories": [
         "beating"
-      ]
+      ],
+      "readings": []
     },
     {
       "id": "mf-mtwrll01",
@@ -1012,7 +1014,8 @@
       "notes": "The multiphonic has a small beating but it breaks quite easily, it can of course depend on the reed on use, but it is a multiphonic that doesn't have a lot of dynamic range. The lower and higher note are the most audible",
       "categories": [
         "beating"
-      ]
+      ],
+      "readings": []
     },
     {
       "id": "mf-mtwrrd36",
@@ -1033,7 +1036,8 @@
       "notes": "This multiphonic is quite exciting because although is very stable, it allows to play with air pressure. It also has the potencial of nice multiphonic trills with the half key of d, and the f key on the left hand (n.5)",
       "categories": [
         "honky"
-      ]
+      ],
+      "readings": []
     },
     {
       "id": "mf-mtwrysj8",
@@ -1054,7 +1058,8 @@
       "notes": "This multiphonic has some beating to it, and the beating can change the speed depending on the embochure. Although the multiphonics speaks quite well, one has to be careful with changes from this multiphonic to others, since has an half hole, and keys being pressed on both little fingers. ",
       "categories": [
         "beating"
-      ]
+      ],
+      "readings": []
     },
     {
       "id": "mf-mtws54g2",
@@ -1075,7 +1080,8 @@
       "notes": "Depending on the embochure and pressure, the G5 can become a F#5. Due to the half hole/C# key combination it can be a multiphonic that needs a bit of time to prepare",
       "categories": [
         "beating"
-      ]
+      ],
+      "readings": []
     },
     {
       "id": "mf-mtwseq2l",
@@ -1096,7 +1102,8 @@
       "notes": "This multiphonic has a lot of trill possiilities, also, depending on the pressure of air and embochure, one can isolate the high G (eh- D)",
       "categories": [
         "honky"
-      ]
+      ],
+      "readings": []
     }
   ],
   "mpLinks": [],
@@ -1275,7 +1282,7 @@
     "portraitRole": "oboe & cor anglais",
     "whoIAm": "I am a",
     "bioTags": "extended techniques, premières, improvisation, teaching, chamber music, recording",
-    "bioFacts": "Based in | Portugal, mostly on trains\nPlays | Oboe, cor anglais, oboe d’amore\nCollects | Multiphonics & seagull noises\nReeds made | More than anyone should",
+    "bioFacts": "Based in | Germany, mostly on trains\nPlays | Oboe, cor anglais, oboe d’amore\nCollects | Seagull noises and other birds\nReeds made | More than anyone should",
     "bioStickers": "reed nerd\nnew music\nsays yes to weird",
     "heroTags": ""
   },
