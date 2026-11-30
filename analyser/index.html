@@ -11,7 +11,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Roboto+Slab:wght@500;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  /* Modo incorporado: o Playground abre esta pagina num painel com ?embed=1.
+     Sem cabecalho nem rodape, fundo transparente, e diz ao Playground a altura
+     que precisa para o painel crescer com o conteudo. */
+  if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed');
+</script>
 <style>
+  html.embed body{background:transparent}
+  html.embed header.top, html.embed footer{display:none}
+  html.embed .wrap{padding:0 0 4px}
+  html.embed .card:first-child{margin-top:0}
   /* Logotipo (chave dupla). Tudo em em: o tamanho vem do font-size do .op-logo.
      A chave tem a largura de 0,71 do BOE e o topo alinhado com as maiusculas. */
   .op-logo{display:inline-block;white-space:nowrap;line-height:1;text-decoration:none;color:inherit}
@@ -396,6 +406,9 @@
   var rec = null, chunks = [];
   $('mic').onclick = function () {
     if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (!window.isSecureContext) {
+      fail('The microphone only works on a page opened from https:// or localhost, not from a file. Open a file instead.'); return;
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       fail('This browser will not record here. Open a file instead.'); return;
     }
@@ -409,7 +422,7 @@
       };
       rec.start(); $('mic').textContent = '■ Stop';
       say('Recording… press Stop when you are done.');
-    }).catch(function () { fail('I could not reach the microphone.'); });
+    }).catch(function (e) { fail(e && e.name === 'NotAllowedError' ? 'The microphone was blocked. Allow it for this page in the browser (the icon in the address bar) and try again.' : 'I could not reach the microphone.'); });
   };
 
   fetch('/data/tecnicas.json').then(function (r) { return r.json(); }).then(function (d) {
@@ -515,6 +528,23 @@
     }).catch(function () { $('copied').textContent = t; });
   };
 })();
+</script>
+<script>
+  /* Altura para o painel do Playground (so no modo incorporado). */
+  (function () {
+    if (!document.documentElement.classList.contains('embed') || window.parent === window) return;
+    var last = 0;
+    function send() {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      if (Math.abs(h - last) < 2) return;
+      last = h;
+      window.parent.postMessage({ type: 'op-reader-height', h: h }, location.origin);
+    }
+    if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+    window.addEventListener('load', send);
+    setInterval(send, 1500);
+    send();
+  })();
 </script>
 </body>
 </html>
