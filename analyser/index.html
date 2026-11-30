@@ -7,11 +7,19 @@
 <meta name="description" content="Load a recording of a multiphonic for oboe or cor anglais and read it: which partials hold all the way through, which come and go, and a stave you can export straight into the archive.">
 <link rel="canonical" href="https://lab.patriciapinheiro.com/analyser/">
 <meta name="theme-color" content="#000181">
-<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/favicon-chave.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Roboto+Slab:wght@500;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Logotipo (chave dupla). Tudo em em: o tamanho vem do font-size do .op-logo.
+     A chave tem a largura de 0,71 do BOE e o topo alinhado com as maiusculas. */
+  .op-logo{display:inline-block;white-space:nowrap;line-height:1;text-decoration:none;color:inherit}
+  .op-logo .op-the{font-family:'Roboto Slab',Georgia,serif;font-weight:500;font-size:max(.3em,9px);letter-spacing:.3em;margin-right:.5em;vertical-align:.45em;color:var(--op-the,currentColor)}
+  .op-logo svg{display:inline-block;width:.71em;height:1.204em;vertical-align:-.493em;margin-right:.06em;color:var(--op-key,currentColor)}
+  .op-logo .op-boe{font-family:'Roboto Slab',Georgia,serif;font-weight:900;letter-spacing:0;color:var(--op-key,currentColor)}
+  .op-logo .op-pg{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:1.04em;margin-left:.22em;color:var(--op-pg,currentColor)}
+
   :root{
     --navy:#000181; --lime:#D0FFA4; --blue:#006EE9; --lilac:#E8A0FF;
     --cyan:#83E7FF; --cream:#F6F5EC;
@@ -98,7 +106,7 @@
 
 <header class="top">
   <div class="wrap">
-    <div class="mast"><a href="/">The Oboe <i>Playground</i></a></div>
+    <div class="mast"><a class="op-logo" style="font-size:1.3rem;--op-key:#D0FFA4;--op-the:#F6F5EC;--op-pg:#F6F5EC" aria-label="The Oboe Playground" href="/"><span class="op-the" aria-hidden="true">THE</span><svg viewBox="0 0 100 169.36" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 50 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0 Z M37 50 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M85.50 85.00 Q60.50 105.93 67.75 126.86 L32.25 126.86 Q39.50 105.93 14.50 85.00 Z M25 144.36 a25 25 0 1 1 50 0 a25 25 0 1 1 -50 0 Z"/></svg><span class="op-boe" aria-hidden="true">BOE</span><span class="op-pg" aria-hidden="true">playground</span></a></div>
     <div class="rule"></div>
     <h1>Multiphonic<br><i>reader</i></h1>
     <p class="lede">Load a recording and it listens all the way through: which partials hold from start to finish, which ones come and go, and where they all sit on the stave. Built for the oboe and the cor anglais.</p>
