@@ -22,6 +22,24 @@
 <meta name="twitter:description" content="An interactive reference for composers and performers: 33 extended techniques, analysed multiphonics with fingerings and recordings, and the full sonic world of the oboe and cor anglais. By Patrícia Pinheiro.">
 <meta name="twitter:image" content="https://lab.patriciapinheiro.com/images/og-cover-chave.jpg">
 <style>
+  /* --- Leitor de multifonicos dentro da seccao Multiphonic index ----------
+     <details> nativo: abre e fecha sem depender do motor do site. O iframe so
+     carrega quando o painel abre (loading=lazy) e cresce com o conteudo. */
+  .op-reader{margin:0 0 clamp(22px,3vw,34px); border:1.5px solid rgba(246,245,236,.5); border-radius:22px; background:rgba(246,245,236,.06)}
+  .op-reader > summary{list-style:none; cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; padding:18px clamp(16px,3vw,26px)}
+  .op-reader > summary::-webkit-details-marker{display:none}
+  .op-reader > summary:focus-visible{outline:2px solid #D0FFA4; outline-offset:3px; border-radius:20px}
+  .op-reader__label{font-family:'Instrument Serif',serif; font-size:clamp(1.5rem,3vw,2rem); line-height:1; color:#F6F5EC}
+  .op-reader__label i{font-style:italic; color:#83E7FF}
+  .op-reader__hint{flex:1 1 260px; font-size:.78rem; line-height:1.5; color:rgba(246,245,236,.62)}
+  .op-reader__chev{width:38px; height:38px; border-radius:50%; background:#83E7FF; color:#000181; display:flex; align-items:center; justify-content:center; font-size:1rem; transition:transform .3s, background .3s}
+  .op-reader > summary:hover .op-reader__chev{background:#D0FFA4}
+  .op-reader[open] .op-reader__chev{transform:rotate(180deg)}
+  .op-reader__body{padding:0 clamp(10px,2vw,18px) clamp(12px,2vw,18px)}
+  .op-reader__more{margin:10px 4px 0; font-size:.6rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase}
+  .op-reader__more a{color:rgba(246,245,236,.7); text-decoration:none}
+  .op-reader__more a:hover{color:#D0FFA4}
+
   /* Logotipo (chave dupla). Tudo em em: o tamanho vem do font-size do .op-logo.
      A chave tem a largura de 0,71 do BOE e o topo alinhado com as maiusculas. */
   .op-logo{display:inline-block;white-space:nowrap;line-height:1;text-decoration:none;color:inherit}
@@ -519,10 +537,22 @@
           </div>
           <div style="max-width:320px">
             <p style="margin:0 0 14px; font-size:.85rem; line-height:1.6; color:rgba(246,245,236,.72); text-wrap:pretty; white-space:pre-line">{{ mpIntro }}</p>
-            <a href="/analyser/" style="display:inline-block; font-size:.6rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:#000181; background:#83E7FF; border-radius:100px; padding:12px 22px; text-decoration:none; transition:all .35s cubic-bezier(.2,.8,.2,1)" style-hover="background:#D0FFA4; letter-spacing:.22em">Read a multiphonic →</a>
+            <a href="#op-reader" data-op-reader-open="1" style="display:inline-block; font-size:.6rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:#000181; background:#83E7FF; border-radius:100px; padding:12px 22px; text-decoration:none; transition:all .35s cubic-bezier(.2,.8,.2,1)" style-hover="background:#D0FFA4; letter-spacing:.22em">Read a multiphonic ↓</a>
             <p style="margin:10px 0 0; font-size:.72rem; line-height:1.55; color:rgba(246,245,236,.5)">Bring a recording of your own and the reader tells you which partials hold, which come and go, and where they sit on the stave.</p>
           </div>
         </div>
+
+        <details id="op-reader" class="op-reader">
+          <summary>
+            <span class="op-reader__label">Multiphonic <i>reader</i></span>
+            <span class="op-reader__hint">Open a recording or record one, and see which partials hold, which come and go, and where they sit on the stave.</span>
+            <span class="op-reader__chev" aria-hidden="true">↓</span>
+          </summary>
+          <div class="op-reader__body">
+            <iframe id="op-reader-frame" title="Multiphonic reader" src="/analyser/?embed=1" loading="lazy" allow="microphone; autoplay" style="display:block; width:100%; height:720px; border:0; border-radius:22px; background:#F6F5EC"></iframe>
+            <p class="op-reader__more"><a href="/analyser/" target="_blank" rel="noopener">Open the reader on its own page ↗</a></p>
+          </div>
+        </details>
 
         <div style="display:flex; flex-direction:column; gap:14px; border-top:1.5px solid rgba(246,245,236,.5); border-bottom:1px solid rgba(246,245,236,.2); padding:16px 0; margin-bottom:clamp(22px,3vw,34px)">
           <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center">
@@ -2529,6 +2559,29 @@ class Component extends DCLogic {
   }
 }
 
+</script>
+
+<script>
+  /* --- Leitor de multifonicos no Playground (escrito a mao) ------------------
+     1. O botao "Read a multiphonic" abre o painel e leva la.
+     2. O leitor diz a altura que precisa; o painel acompanha. */
+  (function () {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-op-reader-open]');
+      if (!a) return;
+      var d = document.getElementById('op-reader');
+      if (!d) return;
+      e.preventDefault();
+      d.open = true;
+      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'op-reader-height') return;
+      var f = document.getElementById('op-reader-frame');
+      if (!f || e.source !== f.contentWindow) return;
+      f.style.height = Math.max(240, Math.min(e.data.h, 6000)) + 'px';
+    });
+  })();
 </script>
 </body>
 </html>
