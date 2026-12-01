@@ -90,24 +90,24 @@
 <main>
   <div class="inner">
     <p class="wordmark"><span class="op-logo" style="--op-key:#000181;--op-the:#000181;--op-pg:#006EE9;font-size:1.5rem" aria-label="The Oboe Playground"><span class="op-the" aria-hidden="true">THE</span><svg viewBox="0 0 100 157" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M31.27 96.36 A50 50 0 1 1 68.73 96.36 C61.31 99.36 62.48 104.05 69.42 111.24 A27 27 0 1 1 30.58 111.24 C37.52 104.05 38.69 99.36 31.27 96.36 Z M35 50 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z"/></svg><span class="op-boe" aria-hidden="true">BOE</span><span class="op-pg" aria-hidden="true">playground</span></span></p>
-    <p class="eyebrow">Opening soon</p>
-    <h1>BEING BUILT<span class="serif">one sound at a time</span></h1>
-    <p class="shout">I am recording the techniques, one by one, and writing down what actually works.</p>
-    <p class="body">An interactive reference for composers and performers on the oboe and cor anglais: techniques with isolated sound, analysed multiphonics, fingerings and notation that holds up on the stand. It opens when there is enough inside to be worth your time.</p>
+    <p class="eyebrow" data-t="homeEyebrow">Opening soon</p>
+    <h1><span data-t="homeTitle1">BEING BUILT</span><span class="serif" data-t="homeTitle2">one sound at a time</span></h1>
+    <p class="shout" data-t="homeShout">I am recording the techniques, one by one, and writing down what actually works.</p>
+    <p class="body" data-t="homeBody">An interactive reference for composers and performers on the oboe and cor anglais: techniques with isolated sound, analysed multiphonics, fingerings and notation that holds up on the stand. It opens when there is enough inside to be worth your time.</p>
     <div class="dots"><span></span><span></span><span></span></div>
 
     <div class="card">
       <div class="txt">
-        <p class="eyebrow">Open call · closes 31 january</p>
-        <h2>YOUR PIECES<span class="serif">in the archive</span></h2>
-        <p>The repertoire list for the oboe family is being built with the people who wrote the music. Add your pieces now and they are there on opening day. You decide, piece by piece, how each one may be used.</p>
+        <p class="eyebrow" data-t="homeCallEyebrow">Open call · closes 31 january</p>
+        <h2><span data-t="homeCallTitle1">YOUR PIECES</span><span class="serif" data-t="homeCallTitle2">in the archive</span></h2>
+        <p data-t="homeCallBody">The repertoire list for the oboe family is being built with the people who wrote the music. Add your pieces now and they are there on opening day. You decide, piece by piece, how each one may be used.</p>
       </div>
-      <a class="go" href="/forms">Add your pieces &rarr;</a>
+      <a class="go" href="/forms"><span data-t="homeCallBtn">Add your pieces &rarr;</span></a>
     </div>
 
     <div class="hi">
       <span>hi!</span>
-      <p>Writing for oboe and need an answer before this opens? <a href="mailto:lab@patriciapinheiro.com">Write to me</a> and I will answer.</p>
+      <p data-t="homeHi">Writing for oboe and need an answer before this opens? <a href="mailto:lab@patriciapinheiro.com">Write to me</a> and I will answer.</p>
     </div>
   </div>
 </main>
@@ -115,7 +115,7 @@
 <footer>
   <div class="inner">
     <span class="fl"><span class="op-logo" style="--op-key:#D0FFA4;--op-the:#F6F5EC;--op-pg:#83E7FF;font-size:1.25rem" aria-label="The Oboe Playground"><span class="op-the" aria-hidden="true">THE</span><svg viewBox="0 0 100 157" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M31.27 96.36 A50 50 0 1 1 68.73 96.36 C61.31 99.36 62.48 104.05 69.42 111.24 A27 27 0 1 1 30.58 111.24 C37.52 104.05 38.69 99.36 31.27 96.36 Z M35 50 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z"/></svg><span class="op-boe" aria-hidden="true">BOE</span><span class="op-pg" aria-hidden="true">playground</span></span></span>
-    <span class="fr">© Patrícia Pinheiro · Opening soon</span>
+    <span class="fr" data-t="homeFooter">© Patrícia Pinheiro · Opening soon</span>
   </div>
 </footer>
 
@@ -131,5 +131,38 @@
   <input type="email" name="email">
   <textarea name="message"></textarea>
 </form>
+<script>
+  /* Textos editaveis no Archive Studio (separador "Início + Open call").
+     Vem de data/tecnicas.json; se falhar, fica o texto escrito aqui. */
+  var OP_T = {};
+  (function () {
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function fmt(s) {
+      s = esc(s).trim();
+      s = s.replace(/\[([^\]]+)\]\(((?:https?:|mailto:|\/)[^)\s]+)\)/g, '<a href="$2">$1</a>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
+      return s.replace(/\n+/g, '<br>');
+    }
+    function lines(s) { return String(s).split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+    fetch('https://raw.githubusercontent.com/patriciarmpinheiro/oboe-lab/main/data/tecnicas.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var t = d && d.texts; if (!t) return;
+        OP_T = t;
+        [].forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+          var v = t[el.getAttribute('data-t')];
+          if (typeof v !== 'string' || !v.trim()) return;
+          var kind = el.getAttribute('data-t-kind');
+          if (kind === 'stickers') el.innerHTML = lines(v).map(function (x) { return '<span class="sticker">' + fmt(x) + '</span>'; }).join('');
+          else if (kind === 'facts') el.innerHTML = lines(v).map(function (x) {
+            var i = x.indexOf('|');
+            return '<div class="fact"><dt>' + fmt(i < 0 ? x : x.slice(0, i)) + '</dt><dd>' + fmt(i < 0 ? '' : x.slice(i + 1)) + '</dd></div>';
+          }).join('');
+          else el.innerHTML = fmt(v);
+        });
+      })
+      .catch(function () {});
+  })();
+</script>
 </body>
 </html>
