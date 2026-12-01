@@ -229,19 +229,19 @@
   <div class="inner">
     <div class="top">
       <a class="op-logo" style="--op-key:#D0FFA4;--op-the:#F6F5EC;--op-pg:#F6F5EC;font-size:1.25rem" aria-label="The Oboe Playground" href="/"><span class="op-the" aria-hidden="true">THE</span><svg viewBox="0 0 100 157" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M31.27 96.36 A50 50 0 1 1 68.73 96.36 C61.31 99.36 62.48 104.05 69.42 111.24 A27 27 0 1 1 30.58 111.24 C37.52 104.05 38.69 99.36 31.27 96.36 Z M35 50 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z"/></svg><span class="op-boe" aria-hidden="true">BOE</span><span class="op-pg" aria-hidden="true">playground</span></a>
-      <span class="closes">Closes 31 Jan</span>
+      <span class="closes" data-t="ocCloses">Closes 31 Jan</span>
     </div>
-    <p class="eyebrow">Open call for repertoire</p>
-    <h1>SEND ME<span class="serif">your pieces</span></h1>
-    <p class="intro">A free, permanent, public list of music for the oboe family, searchable by technique. Published, unpublished, premiered once and waiting for the next time. All of it belongs here.</p>
-    <div class="stickers">
+    <p class="eyebrow" data-t="ocEyebrow">Open call for repertoire</p>
+    <h1><span data-t="ocTitle1">SEND ME</span><span class="serif" data-t="ocTitle2">your pieces</span></h1>
+    <p class="intro" data-t="ocIntro">A free, permanent, public list of music for the oboe family, searchable by technique. Published, unpublished, premiered once and waiting for the next time. All of it belongs here.</p>
+    <div class="stickers" data-t="ocStickers" data-t-kind="stickers">
       <span class="sticker">no jury, no fee</span>
       <span class="sticker">free forever</span>
       <span class="sticker">as many pieces as you like</span>
     </div>
     <div class="cta">
       <a class="btn btn-lime" href="#start">Start <span aria-hidden="true">→</span></a>
-      <small>About 3 minutes. Only a title and an instrument are required.</small>
+      <small data-t="ocCtaNote">About 3 minutes. Only a title and an instrument are required.</small>
     </div>
   </div>
 </header>
@@ -879,7 +879,7 @@
           <button class="btn btn-lime" type="submit" id="sendBtn">Send it in <span aria-hidden="true">→</span></button>
           <button type="button" class="linkbtn" data-back="2">← Back</button>
         </div>
-        <p class="after">You will get a reply from me, not an autoresponder. It may take a few days.</p>
+        <p class="after" data-t="ocAfter">You will get a reply from me, not an autoresponder. It may take a few days.</p>
       </section>
 
       <p class="saved" id="saved" aria-live="polite"></p>
@@ -898,9 +898,9 @@
   <section class="about" aria-labelledby="h-about">
     <div class="inner">
       <p class="eyebrow" style="color:var(--blue)">What this is</p>
-      <h2 id="h-about">Thought of everything the oboe could do, then went looking for <i>the archive</i>?</h2>
-      <p class="lede">That is what I am building, with the people who wrote the pieces. A list of repertoire for the oboe family that is <strong>free, permanent and public</strong>, searchable by technique. A composer looking for pieces that use multiphonics finds yours. An oboist looking for something new to play finds yours.</p>
-      <dl class="facts">
+      <h2 id="h-about" data-t="ocAboutTitle">Thought of everything the oboe could do, then went looking for <i>the archive</i>?</h2>
+      <p class="lede" data-t="ocAboutBody">That is what I am building, with the people who wrote the pieces. A list of repertoire for the oboe family that is <strong>free, permanent and public</strong>, searchable by technique. A composer looking for pieces that use multiphonics finds yours. An oboist looking for something new to play finds yours.</p>
+      <dl class="facts" data-t="ocFacts" data-t-kind="facts">
         <div class="fact"><dt>Instruments</dt><dd>Oboe, oboe d'amore, cor anglais, bass oboe, musette</dd></div>
         <div class="fact"><dt>Forces</dt><dd>Solo, with piano, duo, trio, wind quintet, double reeds, chamber, orchestra, electronics. Any formation that includes one of the instruments above</dd></div>
         <div class="fact"><dt>Idiom</dt><dd>Contemporary concert music, jazz, film, games, ambient, improvised</dd></div>
@@ -910,7 +910,7 @@
       </dl>
       <div class="hi">
         <span>hi!</span>
-        <p>You say how each piece may be used. Tick nothing and it is simply listed.</p>
+        <p data-t="ocHi">You say how each piece may be used. Tick nothing and it is simply listed.</p>
       </div>
     </div>
   </section>
@@ -919,7 +919,7 @@
 <footer>
   <div class="inner">
     <a class="op-logo" style="--op-key:#D0FFA4;--op-the:#F6F5EC;--op-pg:#83E7FF;font-size:1.15rem" aria-label="The Oboe Playground" href="/"><span class="op-the" aria-hidden="true">THE</span><svg viewBox="0 0 100 157" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M31.27 96.36 A50 50 0 1 1 68.73 96.36 C61.31 99.36 62.48 104.05 69.42 111.24 A27 27 0 1 1 30.58 111.24 C37.52 104.05 38.69 99.36 31.27 96.36 Z M35 50 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z"/></svg><span class="op-boe" aria-hidden="true">BOE</span><span class="op-pg" aria-hidden="true">playground</span></a>
-    <span class="fr">© Patrícia Pinheiro · Open call for repertoire</span>
+    <span class="fr" data-t="ocFooter">© Patrícia Pinheiro · Open call for repertoire</span>
   </div>
 </footer>
 
@@ -1204,7 +1204,7 @@
         if (!r.ok) throw new Error(r.status);
         try { localStorage.removeItem(KEY); } catch (x) {}
         var n = shownPieces().length, name = val('Composer').split(' ')[0];
-        $('#thanksTxt').textContent = (name ? 'Thank you, ' + name + '. ' : '') + (n === 1 ? 'Your piece is in.' : 'Your ' + n + ' pieces are in.') + ' I will write back myself, so give me a few days.';
+        $('#thanksTxt').textContent = (name ? 'Thank you, ' + name + '. ' : '') + (n === 1 ? 'Your piece is in.' : 'Your ' + n + ' pieces are in.') + ' ' + ((typeof OP_T === 'object' && OP_T.ocThanks && OP_T.ocThanks.trim()) || 'I will write back myself, so give me a few days.');
         form.hidden = true; var t = $('#thanks'); t.hidden = false;
         document.getElementById('start').scrollIntoView({ behavior: 'smooth' }); t.focus({ preventScroll: true });
       })
@@ -1229,5 +1229,38 @@
 })();
 </script>
 
+<script>
+  /* Textos editaveis no Archive Studio (separador "Início + Open call").
+     Vem de data/tecnicas.json; se falhar, fica o texto escrito aqui. */
+  var OP_T = {};
+  (function () {
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function fmt(s) {
+      s = esc(s).trim();
+      s = s.replace(/\[([^\]]+)\]\(((?:https?:|mailto:|\/)[^)\s]+)\)/g, '<a href="$2">$1</a>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
+      return s.replace(/\n+/g, '<br>');
+    }
+    function lines(s) { return String(s).split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+    fetch('https://raw.githubusercontent.com/patriciarmpinheiro/oboe-lab/main/data/tecnicas.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var t = d && d.texts; if (!t) return;
+        OP_T = t;
+        [].forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+          var v = t[el.getAttribute('data-t')];
+          if (typeof v !== 'string' || !v.trim()) return;
+          var kind = el.getAttribute('data-t-kind');
+          if (kind === 'stickers') el.innerHTML = lines(v).map(function (x) { return '<span class="sticker">' + fmt(x) + '</span>'; }).join('');
+          else if (kind === 'facts') el.innerHTML = lines(v).map(function (x) {
+            var i = x.indexOf('|');
+            return '<div class="fact"><dt>' + fmt(i < 0 ? x : x.slice(0, i)) + '</dt><dd>' + fmt(i < 0 ? '' : x.slice(i + 1)) + '</dd></div>';
+          }).join('');
+          else el.innerHTML = fmt(v);
+        });
+      })
+      .catch(function () {});
+  })();
+</script>
 </body>
 </html>
