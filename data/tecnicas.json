@@ -1872,7 +1872,7 @@
       "id": "redgate-ausgangpunkte",
       "composer": "Roger Redgate",
       "life": "1958",
-      "title": "Ausgangpunkte",
+      "title": "Ausgangspunkte",
       "year": "1981",
       "cat": "solo",
       "inst": "oboe",
@@ -2885,7 +2885,7 @@
       "id": "auerbach-the-prayer",
       "composer": "Lera Auerbach",
       "life": "1973",
-      "title": "The Prayer",
+      "title": "Prayer, op. 33a",
       "year": "1996",
       "cat": "solo",
       "inst": "cor anglais",
@@ -2929,7 +2929,7 @@
       "year": "2008",
       "cat": "solo",
       "inst": "cor anglais",
-      "forces": "cor anglais",
+      "forces": "cor anglais or oboe d'amore",
       "formation": [],
       "dur": "",
       "publisher": "Accolade Musikverlag",
@@ -4018,7 +4018,7 @@
       "inst": "oboe",
       "forces": "oboe, violin, viola and cello",
       "formation": [
-        "chamber-ensemble"
+        "quartet"
       ],
       "dur": "",
       "publisher": "Boosey & Hawkes",
@@ -4111,8 +4111,8 @@
       "inst": "oboe",
       "forces": "oboe, harp and countertenor",
       "formation": [
-        "with-voice",
-        "trio"
+        "trio",
+        "with-voice"
       ],
       "dur": "",
       "publisher": "Boosey & Hawkes",
@@ -4156,7 +4156,7 @@
       "inst": "oboe",
       "forces": "oboe, violin, viola and cello",
       "formation": [
-        "chamber-ensemble"
+        "quartet"
       ],
       "dur": "",
       "publisher": "Boosey & Hawkes",
@@ -4222,8 +4222,8 @@
       "inst": "oboe",
       "forces": "countertenor or mezzo-soprano and oboe",
       "formation": [
-        "with-voice",
-        "duo-other"
+        "duo-other",
+        "with-voice"
       ],
       "dur": "",
       "publisher": "Chester Music",
@@ -4333,7 +4333,7 @@
       "inst": "oboe",
       "forces": "oboe, violin, viola and cello",
       "formation": [
-        "chamber-ensemble"
+        "quartet"
       ],
       "dur": "14'",
       "publisher": "Boosey & Hawkes",
@@ -4487,7 +4487,7 @@
       "inst": "oboe",
       "forces": "oboe and string quartet",
       "formation": [
-        "chamber-ensemble"
+        "quintet"
       ],
       "dur": "11'",
       "publisher": "Schott",
@@ -4556,7 +4556,7 @@
       "inst": "oboe",
       "forces": "alto flute, oboe, clarinet, piano and bowed crotales",
       "formation": [
-        "chamber-ensemble"
+        "quintet"
       ],
       "dur": "",
       "publisher": "Edition Peters",
@@ -4578,6 +4578,7 @@
       "inst": "oboe",
       "forces": "five oboes",
       "formation": [
+        "quintet",
         "double-reed-ensemble"
       ],
       "dur": "16'",
@@ -4626,6 +4627,7 @@
       "inst": "oboe",
       "forces": "two oboes",
       "formation": [
+        "duo-other",
         "double-reed-ensemble"
       ],
       "dur": "18'",
@@ -4648,7 +4650,7 @@
       "inst": "oboe",
       "forces": "flute, oboe, violin and cello",
       "formation": [
-        "chamber-ensemble"
+        "quartet"
       ],
       "dur": "",
       "publisher": "Boosey & Hawkes",
@@ -4692,7 +4694,7 @@
       "inst": "oboe",
       "forces": "oboe, violin, viola and cello",
       "formation": [
-        "chamber-ensemble"
+        "quartet"
       ],
       "dur": "",
       "publisher": "Boosey & Hawkes",
@@ -4780,7 +4782,7 @@
       "inst": "oboe",
       "forces": "oboe, harp and string trio",
       "formation": [
-        "chamber-ensemble"
+        "quintet"
       ],
       "dur": "",
       "publisher": "Sikorski",
@@ -5446,26 +5448,6 @@
       "formation": [],
       "dur": "20'",
       "publisher": "Faber Music",
-      "tech": [],
-      "notes": "",
-      "audio": "",
-      "video": "",
-      "score": "",
-      "cover": "",
-      "link": ""
-    },
-    {
-      "id": "zuraj-hawk-eye",
-      "composer": "Vito Žuraj",
-      "life": "1979",
-      "title": "Hawk-Eye",
-      "year": "2014",
-      "cat": "conc",
-      "inst": "cor anglais",
-      "forces": "cor anglais and orchestra",
-      "formation": [],
-      "dur": "15'",
-      "publisher": "",
       "tech": [],
       "notes": "",
       "audio": "",
@@ -6787,6 +6769,18 @@
     {
       "id": "trio",
       "label": "Trio"
+    },
+    {
+      "id": "quartet",
+      "label": "Quartet"
+    },
+    {
+      "id": "quintet",
+      "label": "Quintet"
+    },
+    {
+      "id": "sextet-or-larger",
+      "label": "Sextet or larger"
     },
     {
       "id": "wind-quintet",

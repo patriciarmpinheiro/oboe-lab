@@ -2341,7 +2341,14 @@ class Component extends DCLogic {
     const techsOf = (p) => uniq((Array.isArray(p.tech) ? p.tech : []).concat(
       TT.filter((t) => (Array.isArray(t.excerpts) ? t.excerpts : []).some((ex) => ex && ex.piece === p.id)).map((t) => t.id)
     )).map((id) => techById[id]).filter(Boolean);
-    const surname = (p) => { const w = fold(p.composer).split(/\s+/); return w[w.length - 1] || ''; };
+    /* Apelidos compostos: ordenam pela primeira parte do apelido. */
+    const SURNAME2 = ['vaughan williams', 'magrane figuera', 'baboni schilingi', 'zea gomez', 'lopez lopez', 'reyes macahis'];
+    const surname = (p) => {
+      const c = fold(p.composer);
+      const two = SURNAME2.find((s) => c.endsWith(' ' + s));
+      if (two) return two;
+      const w = c.split(/\s+/); return w[w.length - 1] || '';
+    };
     const yearNum = (p) => { const m = s0(p.year).match(/\d{4}/); return m ? +m[0] : 99999; };
     const hayOf = (p) => fold([p.composer, p.title, forcesOf(p), p.publisher, p.notes, p.year].join(' '));
     const repQ = fold(this.state.repSearch);

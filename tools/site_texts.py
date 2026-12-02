@@ -13,7 +13,7 @@ HOME = [
     ("homeShout", "Frase em destaque", "A", "I am recording the techniques, one by one, and writing down what actually works."),
     ("homeBody", "Texto de apresentação", "A", "An interactive reference for composers and performers on the oboe and cor anglais: techniques with isolated sound, analysed multiphonics, fingerings and notation that holds up on the stand. It opens when there is enough inside to be worth your time."),
     ("homeCallBody", "Cartão da open call · Texto", "A", "The repertoire list for the oboe family is being built with the people who wrote the music. Add your pieces now and they are there on opening day. You decide, piece by piece, how each one may be used."),
-    ("homeHi", "Balão «hi!»", "A", "Writing for oboe and need an answer before this opens? [Write to me](mailto:lab@patriciapinheiro.com) and I will answer."),
+    ("homeHi", "Balão «hi!»", "A", "Writing for oboe and need an answer before this opens? [Write to me](mailto:info@theoboeplayground.com) and I will answer."),
 ]
 OC = [
     ("ocCloses", "Prazo (no canto do topo)", "F", "Closes 31 Jan"),
