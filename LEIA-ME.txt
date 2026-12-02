@@ -2,7 +2,7 @@ THE OBOE PLAYGROUND
 ===================
 
 Endereço: https://theoboeplayground.com
-(também em https://the-oboe-playground.netlify.app)
+(the-oboe-playground.netlify.app redireciona para aqui)
 
 
 AS PÁGINAS

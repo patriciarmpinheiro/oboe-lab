@@ -8,6 +8,14 @@
 # Os textos destas páginas e os dados do Playground vêm de data/tecnicas.json,
 # que o Archive Studio atualiza. Mudar texto não precisa de deploy.
 
+# Um só endereço: quem chega por the-oboe-playground.netlify.app vai para o
+# domínio próprio, na mesma página. Tem de ficar antes das outras regras.
+[[redirects]]
+  from = "https://the-oboe-playground.netlify.app/*"
+  to = "https://theoboeplayground.com/:splat"
+  status = 301
+  force = true
+
 # A raiz (theoboeplayground.com) serve o index.html, que é a página de
 # "being built". O Playground continua publicado no caminho abaixo, para
 # continuares a trabalhar nele sem o mostrar a quem chega à raiz.
