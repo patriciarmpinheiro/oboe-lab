@@ -52,6 +52,10 @@ diretamente data/tecnicas.json.
   · Separador "Início + Open call": os textos da página inicial e da open call.
     *itálico*, **negrito**, [texto](https://link). Uma caixa vazia volta ao
     texto original.
+  · Separador "Repertório": as obras do índice. Procura e filtra à esquerda,
+    edita à direita. As técnicas marcadas numa obra aparecem no site como
+    botões na obra e, na técnica, em "Heard in". O id gera-se sozinho a
+    partir do apelido e do título.
   · Separador "Definições": os textos do Playground.
 
 
