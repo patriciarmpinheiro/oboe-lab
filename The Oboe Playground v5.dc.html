@@ -774,6 +774,16 @@
               </sc-for>
             </div>
           </div>
+          <sc-if value="{{ repHasFormations }}" hint-placeholder-val="{{ false }}">
+          <div class="rep-filter">
+            <span class="rep-flabel">Formation</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap">
+              <sc-for list="{{ repFormationFilters }}" as="f" hint-placeholder-count="5">
+                <button onClick="{{ f.pick }}" style="font-weight:500; font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; padding:8px 15px; border:1.5px solid #000181; border-radius:100px; transition:all .3s cubic-bezier(.2,.8,.2,1); color:{{ f.color }}; background:{{ f.bg }}">{{ f.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          </sc-if>
           <div style="display:flex; gap:14px 22px; flex-wrap:wrap; align-items:center; justify-content:space-between">
             <div style="display:flex; gap:14px 22px; flex-wrap:wrap; align-items:center">
               <input type="search" placeholder="search composer, title, forces…" aria-label="Search the repertoire" value="{{ repSearch }}" onChange="{{ setRepSearch }}" class="rep-search">
@@ -1490,7 +1500,7 @@ class Component extends DCLogic {
     dataState: 'loading', dataErr: '',
     aiOpen: false, aiBusy: false,
     faq: [], multis: [], mpInstr: 'all', mpCat: 'all', mpDyn: 'all', mpDiff: 'all', mpSearch: '',
-    repertoire: [], books: [], people: [], repForm: 'all', repInstr: 'all', repSearch: '', repSort: 'composer', repOpenId: '', repLimit: 60, repCats: [], repInsts: [], mpOpenId: '', nowPlaying: '', audioErr: '',
+    repertoire: [], books: [], people: [], repForm: 'all', repInstr: 'all', repSearch: '', repSort: 'composer', repOpenId: '', repLimit: 60, repCats: [], repInsts: [], repForms: [], repFormation: 'all', mpOpenId: '', nowPlaying: '', audioErr: '',
     aiMsgs: [{ role: 'bot', text: 'Hello! Pick a question below — or write to Patrícia through the form.' }]
   };
 
@@ -1551,6 +1561,7 @@ class Component extends DCLogic {
           repertoire: arr(d.repertoire),
           repCats: arr(d.repertoireCategories),
           repInsts: arr(d.repertoireInstruments),
+          repForms: arr(d.repertoireFormations),
           books: arr(d.bibliography),
           people: arr(d.people),
           texts: d.texts && typeof d.texts === 'object' ? d.texts : {}
@@ -2308,6 +2319,11 @@ class Component extends DCLogic {
     const REP_INSTS = (Array.isArray(this.state.repInsts) && this.state.repInsts.length ? this.state.repInsts : [
       { id: 'oboe', label: 'Oboe' }, { id: 'cor anglais', label: 'Cor anglais' }, { id: "oboe d'amore", label: "Oboe d'amore" }, { id: 'oboe family', label: 'Oboe family' }
     ]).filter((c) => c && c.id);
+    /* formacoes: o mesmo vocabulario do campo Forces da open call. Uma obra
+       pode ter mais do que uma (ex. trio + with voice). */
+    const REP_FORMS = (Array.isArray(this.state.repForms) ? this.state.repForms : []).filter((c) => c && c.id);
+    const formLabel = {};
+    REP_FORMS.forEach((c) => { formLabel[c.id] = c.label || c.id; });
     const catById = {};
     REP_CATS.forEach((c) => { catById[c.id] = c; });
     const s0 = (x) => String(x == null ? '' : x).trim();
@@ -2319,6 +2335,7 @@ class Component extends DCLogic {
     const repCatOf = (p) => s0(p.cat || p.formation).toLowerCase();
     const repInstOf = (p) => s0(p.inst || (Array.isArray(p.instruments) ? p.instruments[0] : p.instrument)).toLowerCase();
     const forcesOf = (p) => s0(p.forces || p.instrumentation);
+    const formsOf = (p) => (Array.isArray(p.formation) ? p.formation : (p.formation ? [p.formation] : [])).map((x) => s0(x)).filter(Boolean);
     const techById = {};
     TT.forEach((t) => { techById[t.id] = t; });
     const techsOf = (p) => uniq((Array.isArray(p.tech) ? p.tech : []).concat(
@@ -2332,6 +2349,8 @@ class Component extends DCLogic {
     const passQ = (p) => !repQ || repQ.split(/\s+/).every((w) => hayOf(p).indexOf(w) >= 0);
     const passCat = (p) => repCat === 'all' || repCatOf(p) === repCat;
     const passInst = (p) => repInst === 'all' || repInstOf(p) === repInst;
+    const repFormation = this.state.repFormation || 'all';
+    const passForm = (p) => repFormation === 'all' || formsOf(p).indexOf(repFormation) >= 0;
     const cmp = (a, b) => String(a).localeCompare(String(b), 'en', { sensitivity: 'base' });
     const sorters = {
       composer: (a, b) => cmp(surname(a), surname(b)) || cmp(fold(a.composer), fold(b.composer)) || yearNum(a) - yearNum(b) || cmp(fold(a.title), fold(b.title)),
@@ -2339,14 +2358,20 @@ class Component extends DCLogic {
       title: (a, b) => cmp(fold(a.title).replace(/^(the|a|an|le|la|les|il|der|die|das)\s+/, ''), fold(b.title).replace(/^(the|a|an|le|la|les|il|der|die|das)\s+/, '')) || cmp(surname(a), surname(b))
     };
     const repSort = sorters[this.state.repSort] ? this.state.repSort : 'composer';
-    const repShown = pieces.filter((p) => passQ(p) && passCat(p) && passInst(p)).sort(sorters[repSort]);
+    const repShown = pieces.filter((p) => passQ(p) && passCat(p) && passInst(p) && passForm(p)).sort(sorters[repSort]);
     const repPill = (label, on) => ({ label, bg: on ? '#000181' : 'rgba(0,1,129,.08)', color: on ? '#F6F5EC' : '#000181' });
     const nCat = (id) => pieces.filter((p) => passQ(p) && passInst(p) && (id === 'all' || repCatOf(p) === id)).length;
-    const nInst = (id) => pieces.filter((p) => passQ(p) && passCat(p) && (id === 'all' || repInstOf(p) === id)).length;
+    const nInst = (id) => pieces.filter((p) => passQ(p) && passCat(p) && passForm(p) && (id === 'all' || repInstOf(p) === id)).length;
+    const nForm = (id) => pieces.filter((p) => passQ(p) && passCat(p) && passInst(p) && (id === 'all' || formsOf(p).indexOf(id) >= 0)).length;
+    /* a linha Formation so aparece depois de escolher uma categoria que tenha obras com formacao (hoje: Chamber music) */
+    const inCat = pieces.filter((p) => repCat !== 'all' && passCat(p));
+    const usedForms = REP_FORMS.filter((c) => inCat.some((p) => formsOf(p).indexOf(c.id) >= 0));
+    const repFormationFilters = [{ id: 'all', label: 'All' }].concat(usedForms)
+      .map((o) => Object.assign(repPill(o.label + '  ' + nForm(o.id), repFormation === o.id), { pick: () => this.setState({ repFormation: o.id, repLimit: 60 }) }));
     const usedCats = REP_CATS.filter((c) => pieces.some((p) => repCatOf(p) === c.id));
     const usedInsts = REP_INSTS.filter((c) => pieces.some((p) => repInstOf(p) === c.id));
     const repFormFilters = [{ id: 'all', label: 'All' }].concat(usedCats)
-      .map((o) => Object.assign(repPill(o.label + '  ' + nCat(o.id), repCat === o.id), { pick: () => this.setState({ repForm: o.id, repLimit: 60 }) }));
+      .map((o) => Object.assign(repPill(o.label + '  ' + nCat(o.id), repCat === o.id), { pick: () => this.setState({ repForm: o.id, repFormation: 'all', repLimit: 60 }) }));
     const repInstrFilters = [{ id: 'all', label: 'All' }].concat(usedInsts)
       .map((o) => Object.assign(repPill(o.label + '  ' + nInst(o.id), repInst === o.id), { pick: () => this.setState({ repInstr: o.id, repLimit: 60 }) }));
     const repSorts = [{ k: 'composer', label: 'Composer' }, { k: 'year', label: 'Year' }, { k: 'title', label: 'Title' }]
@@ -2361,7 +2386,7 @@ class Component extends DCLogic {
       if (!p) return;
       const todas = pieces.slice().sort(sorters[repSort]);
       const pos = todas.indexOf(p);
-      this.setState({ modalId: null, repSearch: '', repForm: 'all', repInstr: 'all', repOpenId: id, repLimit: Math.max(repLimit, pos + 20) });
+      this.setState({ modalId: null, repSearch: '', repForm: 'all', repInstr: 'all', repFormation: 'all', repOpenId: id, repLimit: Math.max(repLimit, pos + 20) });
       setTimeout(() => {
         const el = document.getElementById(repAnchor(id));
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2373,7 +2398,8 @@ class Component extends DCLogic {
       const open = repOpenId === p.id;
       const facts = [
         ['Year', s0(p.year)], ['Forces', forcesOf(p)], ['Duration', s0(p.dur)], ['Publisher', s0(p.publisher)],
-        ['Instrument', (REP_INSTS.find((x) => x.id === repInstOf(p)) || {}).label || ''], ['Setting', c.label || '']
+        ['Instrument', (REP_INSTS.find((x) => x.id === repInstOf(p)) || {}).label || ''], ['Setting', c.label || ''],
+        ['Formation', formsOf(p).map((x) => formLabel[x] || x).join(', ')]
       ].filter((x) => x[1]).map((x) => ({ k: x[0], v: x[1] }));
       const link = s0(p.link || p.url);
       const links = [].concat(
@@ -2539,6 +2565,7 @@ class Component extends DCLogic {
         if (escolhida) goPiece(escolhida.id);
       },
       repFormFilters, repInstrFilters, repSorts, repRows,
+      repFormationFilters, repHasFormations: usedForms.length > 0,
       repSearch: this.state.repSearch,
       setRepSearch: (e) => this.setState({ repSearch: e.target.value, repLimit: 60 }),
       repCount: (repShown.length === pieces.length ? pieces.length + ' pieces' : repShown.length + ' of ' + pieces.length),
