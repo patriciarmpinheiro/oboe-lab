@@ -1,36 +1,80 @@
-ATUALIZAR O SITE
-================
+THE OBOE PLAYGROUND
+===================
 
-A) CODIGO DO SITE — 3 ficheiros para a RAIZ do repositorio (substituir):
+Endereço: https://theoboeplayground.com
+(também em https://the-oboe-playground.netlify.app)
 
-  index.html
-  The Oboe Playground v5.dc.html
-  support.js
 
-B) DADOS — 1 ficheiro para a pasta data/ :
+AS PÁGINAS
+----------
 
-  tecnicas.json   ->   data/tecnicas.json
+  theoboeplayground.com/             "Being built" — a página que o público vê.
+  theoboeplayground.com/preview      O Playground completo. Só para ti; não há
+                                     links para ela em lado nenhum.
+  theoboeplayground.com/open-call    A open call (o ficheiro é forms/index.html).
+  theoboeplayground.com/analyser/    O leitor de multifónicos numa página própria.
+                                     Também está dentro do Playground, na secção
+                                     dos multifónicos.
 
-Depois: Commit changes. O Netlify republica sozinho em ~1 minuto.
+Quando o arquivo abrir ao público, em netlify.toml está um bloco comentado que
+põe o Playground na raiz. Basta descomentá-lo.
 
-NAO apagues as pastas data/, audio/, images/ e video/ — sao o teu conteudo.
 
-COMO FUNCIONA AGORA
--------------------
-O site publicado nao tem nenhum conteudo dentro do HTML. Ao abrir, vai buscar
-tudo a:
+ONDE ESTÁ CADA COISA
+--------------------
 
-  https://raw.githubusercontent.com/patriciarmpinheiro/oboe-lab/main/data/tecnicas.json
+  index.html                       Página inicial.
+  The Oboe Playground v5.dc.html   O Playground (/preview).
+  forms/index.html                 Open call. Gerada por tools/build-open-call.py
+                                   (python3 tools/build-open-call.py forms/index.html); os nomes dos
+                                   campos têm de ficar iguais, senão as
+                                   candidaturas no Netlify mudam de coluna.
+  analyser/                        O leitor de multifónicos.
+  Archive Studio Cloud.html        O editor (ver abaixo).
+  data/tecnicas.json               Todo o conteúdo: técnicas, sons, vídeos,
+                                   multifónicos, repertório, Q&A e textos.
+  images/  audio/                  Imagens e sons. Uma imagem que muda tem de
+                                   mudar de nome (o site guarda-as em cache
+                                   durante um ano).
+  tools/                           Scripts para mexer no Studio à mão.
+  netlify.toml                     Endereços curtos e cache.
 
-Mostra "Tuning up..." enquanto espera; se falhar, aparece um aviso discreto
-em baixo com um botao "Try again" — o site nao quebra.
 
-O Archive Studio v4 reescreve data/tecnicas.json em cada gravacao, juntando
-tecnicas, categorias, gravacoes, videos, multifonicos, Mix + Match, FAQ e
-textos. Ou seja: fazes o upload deste tecnicas.json uma vez e depois nunca
-mais — o Studio passa a mante-lo atualizado sozinho.
+O ARCHIVE STUDIO
+----------------
 
-A FOTO DA APRESENTACAO
-----------------------
-Deixou de se poder arrastar no site (qualquer visitante conseguia troca-la).
-Agora escolhe-se no Studio -> separador Textos -> "Foto da apresentacao".
+Abre com dois cliques em "Abrir Studio.command" (o microfone do leitor só
+funciona assim, em localhost). Liga-se ao GitHub com o teu token e grava
+diretamente data/tecnicas.json.
+
+  · Tudo o que gravas no Studio aparece no site em cerca de 5 minutos, sem
+    deploy no Netlify — as páginas vão buscar o ficheiro ao GitHub.
+  · Separador "Início + Open call": os textos da página inicial e da open call.
+    *itálico*, **negrito**, [texto](https://link). Uma caixa vazia volta ao
+    texto original.
+  · Separador "Definições": os textos do Playground.
+
+
+PUBLICAR MUDANÇAS NO CÓDIGO
+---------------------------
+
+O Netlify publica sozinho cada commit no ramo main (auto publishing ligado).
+Para parar: Netlify → Deploys → "Lock to stop auto publishing".
+
+
+DOMÍNIO
+-------
+
+theoboeplayground.com está registado na IONOS, com os nameservers do Netlify
+(Netlify DNS). O www redireciona para o domínio principal.
+
+lab.patriciapinheiro.com era o endereço antigo. Enquanto o Netlify não o
+libertar, os links antigos dão "Not Found".
+
+
+O FORMULÁRIO DE CONTACTO
+------------------------
+
+O index.html tem no fim um formulário invisível chamado "contact". Não o
+apagues: é o que permite ao Netlify receber as mensagens do formulário de
+contacto do Playground.

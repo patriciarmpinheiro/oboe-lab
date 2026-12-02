@@ -1,3 +1,13 @@
+# THE OBOE PLAYGROUND · theoboeplayground.com
+#
+#   /             página "being built" (index.html)
+#   /preview      o Playground completo, só para ti (não está ligado em lado nenhum)
+#   /open-call    a open call (leva a /forms/)
+#   /analyser/    o leitor de multifónicos numa página própria
+#
+# Os textos destas páginas e os dados do Playground vêm de data/tecnicas.json,
+# que o Archive Studio atualiza. Mudar texto não precisa de deploy.
+
 # A raiz (theoboeplayground.com) serve o index.html, que é a página de
 # "being built". O Playground continua publicado no caminho abaixo, para
 # continuares a trabalhar nele sem o mostrar a quem chega à raiz.
