@@ -7,7 +7,7 @@ Três ficheiros, um motor só.
                        Não toca no ecrã: só números e SVG. É o único sítio
                        onde se mexe na análise.
 
-  index.html           A página do site, em lab.patriciapinheiro.com/analyser/.
+  index.html           A página do site, em theoboeplayground.com/analyser/.
                        Carrega o reader.js ao lado.
 
   studio-reader.html   A janela que o Archive Studio abre. Igual por dentro,
