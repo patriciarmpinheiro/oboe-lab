@@ -1,4 +1,4 @@
-# A raiz (lab.patriciapinheiro.com) serve o index.html, que é a página de
+# A raiz (theoboeplayground.com) serve o index.html, que é a página de
 # "being built". O Playground continua publicado no caminho abaixo, para
 # continuares a trabalhar nele sem o mostrar a quem chega à raiz.
 #
@@ -11,7 +11,7 @@
 #   status = 200
 #   force = true
 
-# Atalho para trabalhares: lab.patriciapinheiro.com/preview mostra o
+# Atalho para trabalhares: theoboeplayground.com/preview mostra o
 # Playground mantendo o endereço limpo. Não está ligado em lado nenhum.
 [[redirects]]
   from = "/preview"
