@@ -39,6 +39,23 @@ exportar a pauta em PNG, uma fonte externa não é carregada e as claves
 desapareciam.
 
 
+QUEM DECIDE O INSTRUMENTO
+-------------------------
+O leitor pergunta, logo no primeiro passo, que instrumento estás a gravar. A
+ficha do multifónico propõe o que já lá está, mas quem manda é a resposta: ao
+guardar, é esse instrumento que fica escrito na ficha, e é por ele que o
+arquivo a etiqueta. Gravaste em corne inglês uma ficha que dizia oboé? Passa a
+dizer corne inglês.
+
+Num instrumento transpositor aparece uma caixa para escolheres se a leitura
+leva também a pauta escrita. Vem ligada, mas desligas quando só queres o som
+real — não é automático.
+
+No passo de guardar há outra caixa: desenhar a dedilhação a seguir. Com ela
+ligada, uma só acção envia a pauta e a dedilhação e prende as duas ao mesmo
+multifónico.
+
+
 O QUE A LEITURA DIZ
 -------------------
   nota simples            está lá do princípio ao fim da nota

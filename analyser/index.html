@@ -105,6 +105,16 @@
   .grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px; align-items:start}
   .hide{display:none !important}
   .note{margin-top:10px; font-size:.78rem; color:rgba(0,1,129,.6)}
+  .seg{display:inline-flex; border-radius:100px; overflow:hidden; border:1.5px solid rgba(0,1,129,.38); flex-wrap:wrap}
+  .seg button{font-size:.58rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--navy); background:transparent; border:none; padding:12px 19px; cursor:pointer;
+    transition:background .3s, color .3s}
+  .seg button:hover{background:var(--lime)}
+  .seg button[aria-pressed=true]{color:var(--cream); background:var(--navy)}
+  .ask{background:#fff; border:1.5px solid rgba(0,1,129,.18); border-radius:18px; padding:16px 18px; margin-top:18px}
+  .ask h3{margin:0 0 11px; font-family:'Instrument Serif',serif; font-weight:400; font-size:1.25rem}
+  label.caixa{display:inline-flex; align-items:center; gap:9px; font-size:.84rem; cursor:pointer}
+  label.caixa input{accent-color:var(--navy); width:17px; height:17px}
   .err{color:#C2185B; font-size:.82rem; margin-top:10px}
   .busy{font-size:.78rem; color:var(--blue)}
   footer{margin-top:50px; padding-top:22px; border-top:1.5px solid rgba(0,1,129,.2); font-size:.6rem;
@@ -133,6 +143,16 @@
       <button class="btn ghost" id="mic">Record from the microphone</button>
       <select id="archive" aria-label="Pick a recording from the archive"><option value="">— or pick one from the archive —</option></select>
       <input type="file" id="file" accept="audio/*" class="hide">
+    </div>
+
+    <div class="ask">
+      <h3>Which instrument are you recording?</h3>
+      <div class="seg" id="instr" role="group" aria-label="Instrument">
+        <button type="button" data-v="oboe" aria-pressed="true">Oboe</button>
+        <button type="button" data-v="cor anglais" aria-pressed="false">Cor anglais</button>
+        <button type="button" data-v="oboe d'amore" aria-pressed="false">Oboe d'amore</button>
+      </div>
+      <p class="muted" id="instrNota" style="margin:8px 0 0">The oboe sounds as written. The cor anglais sounds a fifth lower, the oboe d'amore a minor third, so the reading can carry both staves.</p>
     </div>
     <p class="note" id="status">Nothing loaded yet. A WAV, an MP3 or an m4a all work, and nothing leaves this page — the reading happens in your browser.</p>
     <p class="err hide" id="err"></p>
@@ -170,15 +190,11 @@
       <input type="range" id="maxp" min="2" max="12" value="6" step="1" style="width:120px">
       <span class="muted" id="maxpv">6</span>
     </div>
-    <div class="row" style="margin:12px 0 4px">
-      <label class="tiny" for="instr">Instrument</label>
-      <select id="instr" style="padding:9px 14px">
-        <option value="oboe">Oboe — sounds as written</option>
-        <option value="cor anglais">Cor anglais — sounds a fifth lower</option>
-        <option value="oboe d'amore">Oboe d'amore — sounds a minor third lower</option>
-      </select>
+    <div class="row hide" id="escritaLinha" style="margin:12px 0 2px">
+      <label class="caixa"><input type="checkbox" id="escrita" checked>
+        <span>Also show the written pitches (<span id="escritaQual">cor anglais</span>)</span></label>
     </div>
-    <p class="muted" style="margin:0 0 16px">Raise the floor to drop the quiet noise. Raise the presence to keep only what really stays. On a transposing instrument you get both staves: what sounds, and what the player reads.</p>
+    <p class="muted" style="margin:8px 0 16px">Raise the floor to drop the quiet noise. Raise the presence to keep only what really stays.</p>
 
     <div id="staveBox" style="background:var(--cream); border-radius:16px; padding:14px 6px"></div>
 
@@ -220,6 +236,24 @@
   'use strict';
 
   var R = window.OPReader;
+
+  var instrumento = 'oboe';
+
+  function escolheInstrumento(v, mexer) {
+    instrumento = v;
+    [].forEach.call($('instr').children, function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v));
+    });
+    var t = R.transposeOf(v);
+    $('escritaLinha').classList.toggle('hide', !t);
+    $('escritaQual').textContent = t === 7 ? 'cor anglais' : "oboe d'amore";
+    if (mexer && cache) render();
+  }
+  /* 0 quando ela nao quer a pauta escrita, mesmo num transpositor */
+  function transposicao() {
+    if (!R.transposeOf(instrumento)) return 0;
+    return $('escrita').checked ? R.transposeOf(instrumento) : 0;
+  }
 
   var ctx = null, buffer = null, src = null;
   var sel = { a: 0, b: 0 };
@@ -334,14 +368,14 @@
       maxN: parseInt($('maxp').value, 10)
     });
     if (tracks.length) {
-      var out = R.readingSVG(tracks, { instrument: $('instr').value });
+      var out = R.readingSVG(tracks, { transpose: transposicao() });
       var svg = out.svg.replace('width="' + out.w + '" height="' + out.h + '"', 'width="100%" style="display:block;height:auto"');
       $('staveBox').innerHTML = '<div style="max-width:' + out.w + 'px;margin:0 auto">' + svg + '</div>';
     } else {
       $('staveBox').innerHTML = '<p class="muted" style="text-align:center; padding:34px 0">Nothing came through. Lower the floor, or ask for less presence.</p>';
     }
 
-    var tr = R.transposeOf($('instr').value);
+    var tr = transposicao();
     $('tbl').querySelector('tbody').innerHTML = tracks.map(function (p) {
       return '<tr><td><strong>' + p.name + '</strong></td>'
         + '<td class="n">' + (p.cents > 0 ? '+' : '') + p.cents + '</td>'
@@ -448,9 +482,8 @@
   $('archive').onchange = function (e) {
     var v = e.target.value; if (!v) return;
     var inst = e.target.selectedOptions[0].getAttribute('data-instr') || '';
-    if (/angl/i.test(inst)) $('instr').value = 'cor anglais';
-    else if (/amore/i.test(inst)) $('instr').value = "oboe d'amore";
-    else if (inst) $('instr').value = 'oboe';
+    if (inst) escolheInstrumento(/angl/i.test(inst) ? 'cor anglais'
+      : (/amore/i.test(inst) ? "oboe d'amore" : 'oboe'), false);
     say('Loading…');
     fetch('/' + v.replace(/^\//, '')).then(function (r) { return r.arrayBuffer(); })
       .then(function (ab) { load(ab, v.split('/').pop()); })
@@ -496,7 +529,10 @@
   $('thr').oninput = function () { $('thrv').textContent = '−' + Math.abs(this.value) + ' dB'; if (cache) render(); };
   $('pres').oninput = function () { $('presv').textContent = this.value + '%'; if (cache) render(); };
   $('maxp').oninput = function () { $('maxpv').textContent = this.value; if (cache) render(); };
-  $('instr').onchange = function () { if (cache) render(); };
+  [].forEach.call(document.querySelectorAll('#instr button'), function (b) {
+    b.onclick = function () { escolheInstrumento(b.getAttribute('data-v'), true); };
+  });
+  $('escrita').onchange = function () { if (cache) render(); };
 
   function nomeFicheiro(ext) {
     return 'multiphonic-' + (tracks.map(function (p) { return p.name.replace('#', 'sharp'); }).join('-') || 'reading') + '.' + ext;
@@ -504,7 +540,7 @@
 
   $('png').onclick = function () {
     if (!tracks.length) return;
-    R.readingPNG(tracks, { instrument: $('instr').value }, function (url) {
+    R.readingPNG(tracks, { transpose: transposicao() }, function (url) {
       if (!url) { fail('The browser would not turn the stave into an image. Use the SVG.'); return; }
       var a = document.createElement('a');
       a.download = nomeFicheiro('png'); a.href = url; a.click();
@@ -513,7 +549,7 @@
 
   $('svgbtn').onclick = function () {
     if (!tracks.length) return;
-    var blob = new Blob([R.readingSVG(tracks, { instrument: $('instr').value }).svg], { type: 'image/svg+xml' });
+    var blob = new Blob([R.readingSVG(tracks, { transpose: transposicao() }).svg], { type: 'image/svg+xml' });
     var a = document.createElement('a');
     a.download = nomeFicheiro('svg'); a.href = URL.createObjectURL(blob); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);

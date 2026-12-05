@@ -43,6 +43,16 @@
   .hide{display:none !important}
   .err{color:#C2185B; font-size:.78rem; margin-top:8px}
   .ok{color:var(--blue); font-size:.78rem}
+  .seg{display:inline-flex; border:2px solid var(--navy); flex-wrap:wrap}
+  .seg button{font-size:.58rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--navy); background:#fff; border:none; border-right:2px solid var(--navy);
+    padding:9px 14px; cursor:pointer}
+  .seg button:last-child{border-right:none}
+  .seg button[aria-pressed=true]{color:var(--cream); background:var(--navy)}
+  .ask{background:var(--lime); border:2px solid var(--navy); padding:11px 13px; margin:0 0 13px}
+  .ask h3{margin:0 0 8px; font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:1.05rem}
+  label.caixa{display:inline-flex; align-items:center; gap:8px; font-size:.78rem; cursor:pointer}
+  label.caixa input{accent-color:var(--navy); width:16px; height:16px}
 </style>
 </head>
 <body>
@@ -52,6 +62,17 @@
     <p class="label">1 · the recording</p>
     <h2>Where the sound comes from</h2>
     <p class="muted" id="hint" style="margin:4px 0 10px"></p>
+
+    <div class="ask">
+      <h3>Which instrument are you recording?</h3>
+      <div class="seg" id="instr" role="group" aria-label="Instrument">
+        <button type="button" data-v="oboe" aria-pressed="true">Oboe</button>
+        <button type="button" data-v="cor anglais" aria-pressed="false">Cor anglais</button>
+        <button type="button" data-v="oboe d'amore" aria-pressed="false">Oboe d'amore</button>
+      </div>
+      <p class="muted" id="instrNota" style="margin:8px 0 0">This is what gets saved on the multiphonic, so the archive tags it right.</p>
+    </div>
+
     <div class="row">
       <button class="btn" id="pick">Open a file</button>
       <button class="btn ghost" id="mic">Record from the microphone</button>
@@ -94,6 +115,11 @@
       <span class="muted" id="maxpv">6</span>
     </div>
 
+    <div class="row hide" id="escritaLinha" style="margin:10px 0 2px">
+      <label class="caixa"><input type="checkbox" id="escrita" checked>
+        <span>Also show the written pitches (<span id="escritaQual">cor anglais</span>)</span></label>
+    </div>
+
     <div id="staveBox" style="background:var(--cream); padding:8px 2px; margin-top:8px"></div>
 
     <p class="muted" style="margin:8px 0 2px">A plain notehead holds all the way through. One in parentheses comes and goes, with how much of the note it is there for.</p>
@@ -112,9 +138,16 @@
     <p class="muted" style="margin:4px 0 10px">Give it a name that tells it apart from the other readings of the same multiphonic — the reed, the date, the instrument.</p>
     <div class="row">
       <input type="text" id="etiqueta" placeholder="e.g. new reed, November 2026">
+    </div>
+    <div class="row" style="margin-top:11px">
+      <label class="caixa"><input type="checkbox" id="comDedilhacao">
+        <span>Draw the fingering straight after saving</span></label>
+    </div>
+    <div class="row" style="margin-top:13px">
       <button class="btn go" id="use">↑ Use this reading</button>
       <span class="ok" id="said"></span>
     </div>
+    <p class="muted" id="resumoGuardar" style="margin:10px 0 0"></p>
   </div>
 
 </div>
@@ -140,8 +173,43 @@
     return ctx;
   }
 
-  /* o Studio diz-nos de que multifonico se trata */
+  /* o Studio diz de que multifonico se trata; o instrumento, porem,
+     e sempre resposta dela — e o que fica guardado na ficha */
   var alvo = {};
+  var instrumento = 'oboe';
+
+  function escolheInstrumento(v, mexer) {
+    instrumento = v;
+    [].forEach.call($('instr').children, function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v));
+    });
+    var t = R.transposeOf(v);
+    $('escritaLinha').classList.toggle('hide', !t);
+    $('escritaQual').textContent = t === 7 ? 'cor anglais' : "oboe d'amore";
+    $('instrNota').textContent = t
+      ? 'Saved as ' + v + '. The reading can carry both staves: what sounds, and what you read.'
+      : 'Saved as oboe. What sounds is what you read.';
+    if (mexer && cache) render();
+    legenda();
+  }
+  [].forEach.call(document.querySelectorAll('#instr button'), function (b) {
+    b.onclick = function () { escolheInstrumento(b.getAttribute('data-v'), true); };
+  });
+
+  /* 0 quando ela nao quer a pauta escrita, mesmo num transpositor */
+  function transposicao() {
+    if (!R.transposeOf(instrumento)) return 0;
+    return $('escrita').checked ? R.transposeOf(instrumento) : 0;
+  }
+
+  function legenda() {
+    if (!$('stage4') || $('stage4').classList.contains('hide')) return;
+    var t = transposicao();
+    $('resumoGuardar').textContent =
+      'Saving: ' + tracks.length + ' partials, ' + instrumento
+      + (t ? ', sounding and written' : ', sounding only')
+      + ($('comDedilhacao').checked ? ', then the fingering.' : '.');
+  }
   window.addEventListener('message', function (e) {
     var d = e.data || {};
     if (d.type !== 'readerTarget') return;
@@ -150,6 +218,12 @@
       ? 'For <strong>' + (d.title || 'this multiphonic') + '</strong>. The archive recording is <code>' + d.audio + '</code> — open it from the repository folder, or record a new one.'
       : 'For <strong>' + (d.title || 'this multiphonic') + '</strong>.';
     if (d.label) $('etiqueta').value = d.label;
+    // o arquivo propoe, ela confirma
+    if (d.instrument) {
+      var v = /angl|ingl/i.test(d.instrument) ? 'cor anglais'
+            : (/amore/i.test(d.instrument) ? "oboe d'amore" : 'oboe');
+      escolheInstrumento(v, false);
+    }
   });
 
   /* Um canvas ainda escondido mede zero, e o que la se desenhasse ficaria
@@ -216,7 +290,7 @@
       maxN: parseInt($('maxp').value, 10)
     });
     if (tracks.length) {
-      var out = R.readingSVG(tracks, { instrument: alvo.instrument || '' });
+      var out = R.readingSVG(tracks, { transpose: transposicao() });
       $('staveBox').innerHTML = '<div style="max-width:' + out.w + 'px;margin:0 auto">'
         + out.svg.replace('width="' + out.w + '" height="' + out.h + '"', 'width="100%" style="display:block;height:auto"')
         + '</div>';
@@ -231,6 +305,7 @@
     }).join('');
     drawMap(tracks);
     show($('stage4'));
+    legenda();
   }
 
   function readNow() {
@@ -321,6 +396,8 @@
     if (document.hidden && src) { try { src.stop(); } catch (e) {} src = null; }
   });
 
+  $('escrita').onchange = function () { if (cache) render(); legenda(); };
+  $('comDedilhacao').onchange = legenda;
   $('run').onclick = readNow;
   $('thr').oninput = function () { $('thrv').textContent = '−' + Math.abs(this.value) + ' dB'; if (cache) render(); };
   $('pres').oninput = function () { $('presv').textContent = this.value + '%'; if (cache) render(); };
@@ -331,16 +408,20 @@
     if (!tracks.length) { fail('There is no reading to save yet.'); return; }
     $('use').disabled = true;
     $('said').textContent = 'making the image…';
-    R.readingPNG(tracks, { instrument: alvo.instrument || '' }, function (png) {
+    R.readingPNG(tracks, { transpose: transposicao() }, function (png) {
       $('use').disabled = false;
       if (!png) { $('said').textContent = ''; fail('I could not make the image of the stave.'); return; }
-      $('said').textContent = 'sent to the Studio.';
+      $('said').textContent = $('comDedilhacao').checked
+        ? 'sent to the Studio — the fingering opens next.'
+        : 'sent to the Studio.';
       parent.postMessage({
         type: 'multiphonicReading',
         label: ($('etiqueta').value || '').trim(),
         png: png,
-        svg: R.readingSVG(tracks, { instrument: alvo.instrument || '' }).svg,
-        instrument: alvo.instrument || '',
+        svg: R.readingSVG(tracks, { transpose: transposicao() }).svg,
+        instrument: instrumento,
+        written: !!transposicao(),
+        wantFingering: $('comDedilhacao').checked,
         pitches: R.pitchList(tracks),
         summary: R.resumo(tracks),
         seconds: cache ? Math.round(cache.dur * 100) / 100 : 0,
@@ -354,6 +435,7 @@
     });
   };
 
+  escolheInstrumento('oboe', false);   // estado de partida coerente
   parent.postMessage({ type: 'readerReady' }, '*');
 })();
 </script>
