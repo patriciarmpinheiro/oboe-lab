@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-30T13:08:54.676Z",
+  "updated": "2026-12-05T17:10:53.609Z",
   "categories": [
     {
       "id": "art",
@@ -920,6 +920,14 @@
         "label": "Random keys + FLZ",
         "instrument": "oboe",
         "notes": "This recording demonstrates flutter-tonguing directed into the body of the instrument while moving the keys randomly, creating a textured, shifting percussive and air-rich sound."
+      }
+    ],
+    "double-harm": [
+      {
+        "file": "audio/double-harmonic-d1.mp3",
+        "label": "Double Harmonic - F# - H",
+        "instrument": "oboe",
+        "notes": ""
       }
     ]
   },
