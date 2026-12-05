@@ -8,31 +8,46 @@ Endereço: https://theoboeplayground.com
 AS PÁGINAS
 ----------
 
-  theoboeplayground.com/                  "Being built" — a página que o público vê.
-  theoboeplayground.com/bastidores-9f3c   O Playground completo. A porta privada;
-                                          não há links para ela em lado nenhum.
-  theoboeplayground.com/open-call         A open call (ficheiro forms/index.html).
-  theoboeplayground.com/analyser/         O leitor de multifónicos numa página
-                                          própria. Também está dentro do
-                                          Playground, na secção dos multifónicos.
-                                          Esta é pública — qualquer pessoa lá chega.
+  theoboeplayground.com/             "Being built" — a página que o público vê.
+  theoboeplayground.com/preview      O Playground completo. NÃO LISTADO.
+  theoboeplayground.com/open-call    A open call (o ficheiro é forms/index.html).
+  theoboeplayground.com/analyser/    O leitor de multifónicos numa página própria.
+                                     Também está dentro do Playground, na secção
+                                     dos multifónicos.
 
-O endereço era /preview e andou a circular: o formulário da open call acabava
-com um botão "Visit the Playground" que ia lá dar, e quem submeteu uma obra
-viu-o. O botão já aponta para a página inicial, e tanto /preview como o
-endereço do próprio ficheiro passam a levar à página inicial. Para mudar a
-porta privada, muda só a linha from = "/bastidores-9f3c" em netlify.toml.
+
+NÃO LISTADO, QUE NÃO É O MESMO QUE FECHADO
+------------------------------------------
+O /preview funciona para quem tiver o endereço. É assim de propósito: podes
+mandá-lo a alunos, a compositores, a quem quiseres, sem ter de abrir o site.
+
+O que ele não pode é estar ligado numa página. Esteve: o formulário da open
+call acabava com um botão "Visit the Playground" que ia lá dar, e toda a gente
+que submeteu uma obra o viu. Esse botão já leva à página inicial, aqui e no
+gerador (tools/build-open-call.py), que é quem o escreve.
+
+Duas coisas que vale a pena saberes:
+
+  · Quem recebe o endereço pode passá-lo a outra pessoa. Não há nada a fazer
+    quanto a isso sem pôr uma palavra-passe. Se um dia te escapar demais,
+    troca o /preview por um endereço que ninguém adivinhe — muda-se só a
+    linha from = "/preview" em netlify.toml.
+
+  · O Google não o indexa, por causa do <meta name="robots" content="noindex">
+    que está dentro do Playground. É por isso que o endereço não aparece
+    sozinho nas pesquisas. Não se usa robots.txt para isto: o robots.txt é
+    público e estaria a anunciar o caminho a quem o fosse ler.
 
 Quando o arquivo abrir ao público, em netlify.toml está um bloco comentado que
-põe o Playground na raiz. Basta descomentá-lo — e apagar as três regras de
-"AS PORTAS FECHADAS", senão o site fica a dar voltas.
+põe o Playground na raiz. Descomentá-lo — e TIRAR o noindex de dentro do
+Playground, senão o arquivo nunca aparece numa pesquisa.
 
 
 ONDE ESTÁ CADA COISA
 --------------------
 
   index.html                       Página inicial.
-  The Oboe Playground v5.dc.html   O Playground (/bastidores-9f3c).
+  The Oboe Playground v5.dc.html   O Playground (/preview).
   forms/index.html                 Open call. Gerada por tools/build-open-call.py
                                    (python3 tools/build-open-call.py forms/index.html); os nomes dos
                                    campos têm de ficar iguais, senão as
