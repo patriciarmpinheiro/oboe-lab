@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T17:10:53.609Z",
+  "updated": "2026-12-05T17:12:05.357Z",
   "categories": [
     {
       "id": "art",
@@ -621,7 +621,16 @@
     {
       "subs": [],
       "fingerings": [],
-      "variations": [],
+      "variations": [
+        {
+          "name": "Double Harmonic ",
+          "instrument": "oboe",
+          "note": "F# - H",
+          "fingering": "",
+          "image": "images/fingering-f-h-mxao68sv.svg",
+          "notes": "You can find this fingering for example in To and Fro by Rebecca Saunders, in her piece is the D1. "
+        }
+      ],
       "videos": [],
       "excerpts": [],
       "id": "double-harm",
