@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T17:12:46.121Z",
+  "updated": "2026-12-05T17:45:49.441Z",
   "categories": [
     {
       "id": "art",
@@ -623,12 +623,60 @@
       "fingerings": [],
       "variations": [
         {
-          "name": "Double Harmonic ",
+          "name": "F# - H",
           "instrument": "oboe",
           "note": "F# - H",
           "fingering": "",
-          "image": "images/fingering-f-h-mxao68sv.svg",
+          "image": "images/fingering-f-h-mxaohj23.svg",
           "notes": "You can find this fingering for example in To and Fro by Rebecca Saunders, in her piece is the D1. "
+        },
+        {
+          "name": "F# - C",
+          "instrument": "oboe",
+          "note": "F# - C",
+          "fingering": "",
+          "image": "images/fingering-f-c-mxaohtc5.svg",
+          "notes": ""
+        },
+        {
+          "name": "G - C",
+          "instrument": "oboe",
+          "note": "G - C",
+          "fingering": "",
+          "image": "images/fingering-g-c-mxaogey3.svg",
+          "notes": ""
+        },
+        {
+          "name": "D - B",
+          "instrument": "oboe",
+          "note": "",
+          "fingering": "",
+          "image": "images/fingering-file-mxaoqf2h.svg",
+          "notes": ""
+        },
+        {
+          "name": "F - H",
+          "instrument": "oboe",
+          "note": "",
+          "fingering": "",
+          "image": "images/fingering-file-mxap525q.svg",
+          "notes": ""
+        },
+        {
+          "name": "F - C ",
+          "instrument": "oboe",
+          "note": "",
+          "fingering": "",
+          "image": "images/fingering-file-mxap7h3j.svg",
+          "notes": ""
+        },
+        {
+          "name": "G - A#",
+          "instrument": "oboe",
+          "note": "",
+          "fingering": "",
+          "image": "images/fingering-file-mxapd8kb.svg",
+          "notes": ""
         }
       ],
       "videos": [
@@ -941,6 +989,48 @@
       {
         "file": "audio/double-harmonic-d1.mp3",
         "label": "Double Harmonic - F# - H",
+        "instrument": "oboe",
+        "notes": ""
+      },
+      {
+        "file": "audio/double-harmonic-d2.mp3",
+        "label": "Double Harmonic - F# - C",
+        "instrument": "oboe",
+        "notes": ""
+      },
+      {
+        "file": "audio/double-harmonic-d3.mp3",
+        "label": "Double Harmonic - G - C",
+        "instrument": "oboe",
+        "notes": ""
+      },
+      {
+        "file": "audio/double-harmonic-d-b.mp3",
+        "label": "Double Harmonic - D - B",
+        "instrument": "oboe",
+        "notes": ""
+      },
+      {
+        "file": "audio/double-harmonic-g-b.mp3",
+        "label": "Double Harmonic - G - B",
+        "instrument": "oboe",
+        "notes": ""
+      },
+      {
+        "file": "audio/double-harmonic-f-h.mp3",
+        "label": "Double Harmonic - F - H",
+        "instrument": "oboe",
+        "notes": ""
+      },
+      {
+        "file": "audio/double-harmonic-f-c.mp3",
+        "label": "Double Harmonic - F - C",
+        "instrument": "oboe",
+        "notes": ""
+      },
+      {
+        "file": "audio/double-harmonic-g-a-.mp3",
+        "label": "Double Harmonic - G - A#",
         "instrument": "oboe",
         "notes": ""
       }
