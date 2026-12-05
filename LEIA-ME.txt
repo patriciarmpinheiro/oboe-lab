@@ -8,23 +8,31 @@ Endereço: https://theoboeplayground.com
 AS PÁGINAS
 ----------
 
-  theoboeplayground.com/             "Being built" — a página que o público vê.
-  theoboeplayground.com/preview      O Playground completo. Só para ti; não há
-                                     links para ela em lado nenhum.
-  theoboeplayground.com/open-call    A open call (o ficheiro é forms/index.html).
-  theoboeplayground.com/analyser/    O leitor de multifónicos numa página própria.
-                                     Também está dentro do Playground, na secção
-                                     dos multifónicos.
+  theoboeplayground.com/                  "Being built" — a página que o público vê.
+  theoboeplayground.com/bastidores-9f3c   O Playground completo. A porta privada;
+                                          não há links para ela em lado nenhum.
+  theoboeplayground.com/open-call         A open call (ficheiro forms/index.html).
+  theoboeplayground.com/analyser/         O leitor de multifónicos numa página
+                                          própria. Também está dentro do
+                                          Playground, na secção dos multifónicos.
+                                          Esta é pública — qualquer pessoa lá chega.
+
+O endereço era /preview e andou a circular: o formulário da open call acabava
+com um botão "Visit the Playground" que ia lá dar, e quem submeteu uma obra
+viu-o. O botão já aponta para a página inicial, e tanto /preview como o
+endereço do próprio ficheiro passam a levar à página inicial. Para mudar a
+porta privada, muda só a linha from = "/bastidores-9f3c" em netlify.toml.
 
 Quando o arquivo abrir ao público, em netlify.toml está um bloco comentado que
-põe o Playground na raiz. Basta descomentá-lo.
+põe o Playground na raiz. Basta descomentá-lo — e apagar as três regras de
+"AS PORTAS FECHADAS", senão o site fica a dar voltas.
 
 
 ONDE ESTÁ CADA COISA
 --------------------
 
   index.html                       Página inicial.
-  The Oboe Playground v5.dc.html   O Playground (/preview).
+  The Oboe Playground v5.dc.html   O Playground (/bastidores-9f3c).
   forms/index.html                 Open call. Gerada por tools/build-open-call.py
                                    (python3 tools/build-open-call.py forms/index.html); os nomes dos
                                    campos têm de ficar iguais, senão as

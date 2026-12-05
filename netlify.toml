@@ -1,9 +1,9 @@
 # THE OBOE PLAYGROUND · theoboeplayground.com
 #
-#   /             página "being built" (index.html)
-#   /preview      o Playground completo, só para ti (não está ligado em lado nenhum)
-#   /open-call    a open call (leva a /forms/)
-#   /analyser/    o leitor de multifónicos numa página própria
+#   /                  página "being built" (index.html)
+#   /bastidores-9f3c   o Playground completo, só para ti — a porta privada
+#   /open-call         a open call (leva a /forms/)
+#   /analyser/         o leitor de multifónicos numa página própria
 #
 # Os textos destas páginas e os dados do Playground vêm de data/tecnicas.json,
 # que o Archive Studio atualiza. Mudar texto não precisa de deploy.
@@ -21,7 +21,8 @@
 # continuares a trabalhar nele sem o mostrar a quem chega à raiz.
 #
 # Quando o arquivo abrir ao público, descomenta este bloco e a raiz volta a
-# servir o Playground, sem redireccionamento visível.
+# servir o Playground, sem redireccionamento visível — e apaga então as três
+# regras de «AS PORTAS FECHADAS» mais abaixo, senão o site fica a dar voltas.
 #
 # [[redirects]]
 #   from = "/"
@@ -29,12 +30,38 @@
 #   status = 200
 #   force = true
 
-# Atalho para trabalhares: theoboeplayground.com/preview mostra o
-# Playground mantendo o endereço limpo. Não está ligado em lado nenhum.
+# A PORTA PRIVADA
+# Enquanto o Playground não abrir, é por aqui que entras. Tem de vir antes
+# das regras que fecham, porque o Netlify usa a primeira que encaixa.
+# Podes mudar este endereço quando quiseres — muda aqui e mais nada.
 [[redirects]]
-  from = "/preview"
+  from = "/bastidores-9f3c"
   to = "/The%20Oboe%20Playground%20v5.dc.html"
   status = 200
+
+# AS PORTAS FECHADAS
+# /preview andou a circular: estava ligado no fim do formulário da open call,
+# e quem submeteu uma obra viu-o. Agora vai dar à página inicial.
+[[redirects]]
+  from = "/preview"
+  to = "/"
+  status = 302
+  force = true
+
+# Fechar o atalho não chegava: o ficheiro também responde no seu próprio
+# endereço, e é esse que aparece na barra a quem já lá entrou. As duas
+# formas de o escrever, com espaços e com %20.
+[[redirects]]
+  from = "/The Oboe Playground v5.dc.html"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/The%20Oboe%20Playground%20v5.dc.html"
+  to = "/"
+  status = 302
+  force = true
 
 # O formulário da Open Call vive em /forms (ficheiro forms/index.html).
 # Este atalho dá-lhe um endereço que se explica a si próprio.
