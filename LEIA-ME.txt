@@ -34,3 +34,20 @@ A FOTO DA APRESENTACAO
 ----------------------
 Deixou de se poder arrastar no site (qualquer visitante conseguia troca-la).
 Agora escolhe-se no Studio -> separador Textos -> "Foto da apresentacao".
+
+COMO TE PODEM APOIAR
+--------------------
+A seccao "Buy me a reed" deixou de estar escrita no codigo. Agora e o
+separador Apoio do Archive Studio:
+
+  · o botao grande — link e texto. Apagar o link faz o botao desaparecer.
+  · a letra pequena por baixo — apagar faz a linha desaparecer.
+  · as formas, em cartoes — nome, valor, nota e link. Sem link proprio,
+    o cartao usa o link do botao grande. A cor de cada cartao e automatica
+    e nao ha limite de tres; podes por quantas quiseres.
+
+O titulo ("Buy me a reed") e o texto da seccao continuam em Definicoes.
+Para esconder a seccao inteira: Paginas -> "Buy me a reed" -> Nao.
+
+Ficam guardadas em data/tecnicas.json, em support[] e em texts.coffeeLink,
+texts.coffeeBtn e texts.coffeeFine.

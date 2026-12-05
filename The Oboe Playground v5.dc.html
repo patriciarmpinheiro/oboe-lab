@@ -914,12 +914,15 @@
         <p style="margin:0 0 14px; font-size:.6rem; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:#006EE9">Support the playground</p>
         <h2 style="margin:0 0 18px; font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(2.4rem,6vw,4.2rem); line-height:.96; letter-spacing:-.02em">{{ txCoffeeTitle }}</h2>
         <p style="margin:0 0 26px; font-size:.95rem; line-height:1.7; color:rgba(0,1,129,.7); text-wrap:pretty; white-space:pre-line">{{ txCoffeeSub }}</p>
-        <a href="{{ coffeeUrl }}" target="_blank" style="display:inline-flex; align-items:center; gap:12px; font-size:.64rem; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:#F6F5EC; text-decoration:none; background:#000181; border-radius:100px; padding:16px 32px; transition:all .35s cubic-bezier(.2,.8,.2,1)" style-hover="background:#006EE9; gap:20px">Buy me a coffee →</a>
-        <p style="margin:16px 0 0; font-size:.66rem; color:rgba(0,1,129,.45)">No subscription, no paywall — everything here stays open.</p>
+        <sc-if value="{{ supHasMain }}" hint-placeholder-val="{{ true }}">
+          <a href="{{ supMainUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:12px; font-size:.64rem; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:#F6F5EC; text-decoration:none; background:#000181; border-radius:100px; padding:16px 32px; transition:all .35s cubic-bezier(.2,.8,.2,1)" style-hover="background:#006EE9; gap:20px">{{ txCoffeeBtn }}</a>
+        </sc-if>
+        <p style="margin:16px 0 0; font-size:.66rem; color:rgba(0,1,129,.45)">{{ txCoffeeFine }}</p>
       </div>
+      <sc-if value="{{ supHasWays }}" hint-placeholder-val="{{ true }}">
       <div style="flex:1 1 300px; max-width:420px; display:flex; flex-direction:column; gap:10px; animation:revealUp .9s linear both; animation-timeline:view(); animation-range:entry 5% cover 32%">
-        <sc-for list="{{ coffeeTiers }}" as="c" hint-placeholder-count="3">
-          <a href="{{ c.href }}" target="_blank" style="display:flex; align-items:center; gap:18px; text-decoration:none; color:#000181; border-radius:20px; padding:20px 24px; background:{{ c.bg }}; transition:transform .4s cubic-bezier(.2,.8,.2,1)" style-hover="transform:translateX(10px)">
+        <sc-for list="{{ supWays }}" as="c" hint-placeholder-count="3">
+          <a href="{{ c.href }}" target="{{ c.target }}" rel="noopener" style="display:flex; align-items:center; gap:18px; text-decoration:none; color:#000181; border-radius:20px; padding:20px 24px; background:{{ c.bg }}; transition:transform .4s cubic-bezier(.2,.8,.2,1)" style-hover="transform:translateX(10px)">
             <span style="font-family:'Instrument Serif',serif; font-size:1.6rem; min-width:62px">{{ c.amount }}</span>
             <span style="flex:1">
               <span style="display:block; font-size:.78rem; font-weight:600; letter-spacing:.02em">{{ c.label }}</span>
@@ -929,6 +932,7 @@
           </a>
         </sc-for>
       </div>
+      </sc-if>
     </div>
   </section>
   </sc-if>
@@ -1337,6 +1341,15 @@ const CATS = {};
 const PAIRS = {};
 
 const DEFAULT_TEXTS = {};
+/* As formas de apoio. Viviam escritas aqui dentro e nao se podiam mudar sem
+   mexer no codigo; agora vem de data/tecnicas.json (support[]) e editam-se no
+   Archive Studio, na aba Apoio. Esta lista e so o que aparece enquanto o
+   arquivo nao tiver nenhuma — e tambem o que o Studio semeia na primeira vez. */
+const SUPPORT_DEF = [
+  { label: 'One coffee', amount: '3 €', note: 'A morning of editing audio', url: '' },
+  { label: 'One reed', amount: '25 €', note: 'A new reed for the recordings', url: '' },
+  { label: 'One session', amount: '60 €', note: 'A full recording afternoon', url: '' }
+];
 const DATA_URL = '/data/tecnicas.json';
 const DATA_URL_FALLBACK = 'https://raw.githubusercontent.com/patriciarmpinheiro/oboe-lab/main/data/tecnicas.json';
 const ASSET_BASE = '/';
@@ -1412,7 +1425,7 @@ class Component extends DCLogic {
     dataState: 'loading', dataErr: '',
     aiOpen: false, aiBusy: false,
     faq: [], multis: [], mpInstr: 'all', mpCat: 'all', mpDyn: 'all', mpDiff: 'all', mpSearch: '',
-    repertoire: [], books: [], people: [], repForm: 'all', repInstr: 'all', repSearch: '', mpOpenId: '', nowPlaying: '', audioErr: '',
+    repertoire: [], books: [], people: [], support: null, repForm: 'all', repInstr: 'all', repSearch: '', mpOpenId: '', nowPlaying: '', audioErr: '',
     aiMsgs: [{ role: 'bot', text: 'Hello! Pick a question below — or write to Patrícia through the form.' }]
   };
 
@@ -1473,6 +1486,9 @@ class Component extends DCLogic {
           repertoire: arr(d.repertoire),
           books: arr(d.bibliography),
           people: arr(d.people),
+          /* null = o arquivo nunca teve formas (mostram-se as de origem);
+             [] = ela apagou-as todas, e entao nao se mostra nenhuma. */
+          support: Array.isArray(d.support) ? d.support : null,
           texts: d.texts && typeof d.texts === 'object' ? d.texts : {}
         });
       })
@@ -2314,6 +2330,20 @@ class Component extends DCLogic {
     }));
 
     const TX = { ...DEFAULT_TEXTS, ...(this.state.texts || {}) };
+    /* Apoio: o botao grande e as formas da coluna vem do arquivo. Uma forma sem
+       link seu usa o link principal; sem nenhum dos dois fica sem link, e nao
+       abre um separador novo para nada. */
+    const supMain = String(typeof TX.coffeeLink === 'string' ? TX.coffeeLink : (this.props.coffeeUrl || '')).trim();
+    const supWays = (this.state.support == null ? SUPPORT_DEF : this.state.support)
+      .filter((t) => t && (t.label || t.amount || t.note))
+      .map((t, i) => {
+        const href = String(t.url || '').trim() || supMain;
+        return {
+          amount: t.amount || '', label: t.label || '', note: t.note || '',
+          href: href || '#support', target: href ? '_blank' : '',
+          bg: ['#D0FFA4', '#83E7FF', '#E8A0FF'][i % 3]
+        };
+      });
     const tickerWords = Array.isArray(TX.ticker) && TX.ticker.length ? TX.ticker : [];
     const heroWord = (this.props.heroWord || 'OBOE').slice(0, 10);
 
@@ -2543,12 +2573,10 @@ class Component extends DCLogic {
       bioTags: String(TX.bioTags || 'extended techniques, premières, improvisation, teaching, chamber music, recording')
         .split(',').map((x) => x.trim()).filter(Boolean).map((label) => ({ label })),
       txCoffeeTitle: TX.coffeeTitle, txCoffeeSub: TX.coffeeSub,
-      coffeeUrl: this.props.coffeeUrl || 'https://buymeacoffee.com/',
-      coffeeTiers: [
-        { label: 'One coffee', amount: '3 €', note: 'A morning of editing audio' },
-        { label: 'One reed', amount: '25 €', note: 'A new reed for the recordings' },
-        { label: 'One session', amount: '60 €', note: 'A full recording afternoon' }
-      ].map((t, i) => ({ ...t, bg: ['#D0FFA4', '#83E7FF', '#E8A0FF'][i], href: (this.props.coffeeUrl || 'https://buymeacoffee.com/') })),
+      txCoffeeBtn: TX.coffeeBtn || 'Buy me a coffee →',
+      txCoffeeFine: TX.coffeeFine == null ? 'No subscription, no paywall — everything here stays open.' : TX.coffeeFine,
+      supMainUrl: supMain, supHasMain: !!supMain,
+      supWays, supHasWays: supWays.length > 0,
       aiEnabled: this.props.showAiChat ?? true,
       aiOpen: this.state.aiOpen,
       toggleAi: () => this.setState({ aiOpen: !this.state.aiOpen }),
