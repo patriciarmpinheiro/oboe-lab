@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T17:12:05.357Z",
+  "updated": "2026-12-05T17:12:46.121Z",
   "categories": [
     {
       "id": "art",
@@ -631,7 +631,13 @@
           "notes": "You can find this fingering for example in To and Fro by Rebecca Saunders, in her piece is the D1. "
         }
       ],
-      "videos": [],
+      "videos": [
+        {
+          "title": "To and Fro - Rebecca Saunders",
+          "url": "https://youtu.be/b87JCSWdNIs",
+          "emoji": "🎬"
+        }
+      ],
       "excerpts": [],
       "id": "double-harm",
       "name": "Double Harmonics",
