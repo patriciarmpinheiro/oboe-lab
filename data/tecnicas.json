@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T17:45:49.441Z",
+  "updated": "2026-12-06T10:48:29.376Z",
   "categories": [
     {
       "id": "art",
@@ -1397,7 +1397,8 @@
     "bioTags": "extended techniques, premières, improvisation, teaching, chamber music, recording",
     "bioFacts": "Based in | Germany, mostly on trains\nPlays | Oboe, cor anglais, oboe d’amore\nCollects | Seagull noises and other birds\nReeds made | More than anyone should",
     "bioStickers": "reed nerd\nnew music\nsays yes to weird",
-    "heroTags": ""
+    "heroTags": "",
+    "coffeeLink": "buymeacoffee.com/theoboeplayground"
   },
   "repertoire": [
     {
@@ -6922,6 +6923,32 @@
     {
       "id": "other",
       "label": "Other"
+    }
+  ],
+  "support": [
+    {
+      "label": "One coffee",
+      "amount": "3 €",
+      "note": "A morning of editing audio",
+      "url": ""
+    },
+    {
+      "label": "Play the platform for a month",
+      "amount": "15€",
+      "note": "Play the costs of hosting the recordings and the website for a month",
+      "url": ""
+    },
+    {
+      "label": "One reed",
+      "amount": "25 €",
+      "note": "A new reed for the recordings",
+      "url": ""
+    },
+    {
+      "label": "One session",
+      "amount": "60 €",
+      "note": "A full recording afternoon",
+      "url": ""
     }
   ]
 }
